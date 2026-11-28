@@ -19,6 +19,7 @@
  */
 import { API } from '/js/api.js';
 import { el, render, frag, toast, errorCard } from '/js/dom.js';
+import { initLang, t, applyI18n } from '/js/i18n.js';
 
 console.log('[settings.js] Module loaded');
 console.log('[settings.js] DOM elements found:', {
@@ -74,16 +75,16 @@ async function loadStorageInfo() {
     els.errorCard.hidden = true;
   } catch (e) {
     els.errorCard.hidden = false;
-    render(els.errorCard, errorCard('读取存储信息失败', e));
+    render(els.errorCard, errorCard(t('settings.errorStorageInfo'), e));
   }
 }
 
 async function handleOpenFolder() {
   try {
     await API.openDataFolder();
-    toast('已在资源管理器中打开数据目录', 'ok');
+    toast(t('settings.toastOpenedFolder'), 'ok');
   } catch (e) {
-    toast(e?.message || '打开文件夹失败', 'error');
+    toast(e?.message || t('settings.toastOpenFolderFailed'), 'error');
   }
 }
 
@@ -99,11 +100,11 @@ async function confirmClear() {
   try {
     const result = await API.clearBackups();
     els.clearConfirm.hidden = true;
-    toast(`已清除 ${result.cleared || 0} 个备份文件，释放 ${formatBytes(result.freedBytes || 0)}`, 'ok');
+    toast(t('settings.toastClearedBackups', { n: result.cleared || 0, freed: formatBytes(result.freedBytes || 0) }), 'ok');
     await loadStorageInfo();
   } catch (e) {
     els.clearConfirm.hidden = true;
-    toast(e?.message || '清除备份失败', 'error');
+    toast(e?.message || t('settings.toastClearBackupsFailed'), 'error');
   }
 }
 
@@ -133,14 +134,14 @@ function versionGt(a, b) {
 async function checkUpdate() {
   els.checkUpdateBtn.disabled = true;
   els.checkUpdateBtn.textContent = '';
-  els.checkUpdateBtn.insertAdjacentHTML('afterbegin', '<span class="spinner"></span>检查中…');
+  els.checkUpdateBtn.insertAdjacentHTML('afterbegin', `<span class="spinner"></span>${t('settings.updateChecking')}`);
   els.updateResult.textContent = '';
   els.updateResult.className = 'update-result';
 
   try {
     const info = await API.checkVersion();
     if (!info.stable?.version) {
-      throw new Error('版本信息无效');
+      throw new Error(t('settings.errorInvalidVersion'));
     }
 
     // 显示稳定版
@@ -149,7 +150,7 @@ async function checkUpdate() {
     if (info.prerelease) {
       els.latestPreVersionEl.textContent = info.prerelease.version;
     } else {
-      els.latestPreVersionEl.textContent = '暂无';
+      els.latestPreVersionEl.textContent = t('settings.noPrerelease');
     }
 
     // 比较当前版本与稳定版/预览版（按主版本号，忽略预发布后缀）
@@ -157,51 +158,54 @@ async function checkUpdate() {
     const preNewer = info.prerelease && info.prerelease.version && versionGt(info.prerelease.version, CURRENT_VERSION);
 
     if (!stableNewer && !preNewer) {
-      els.updateResult.textContent = '已是最新版本';
+      els.updateResult.textContent = t('settings.updateLatest');
       els.updateResult.className = 'update-result update-ok';
-      toast('已是最新版本', 'ok');
+      toast(t('settings.updateLatest'), 'ok');
     } else {
       const lines = [];
       if (stableNewer) {
-        lines.push(`发现新稳定版 ${info.stable.version}，`);
+        lines.push(`${t('settings.updateFoundStable', { version: info.stable.version })}`);
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'btn btn-primary btn-download';
-        btn.textContent = '下载稳定版';
+        btn.textContent = t('settings.btnDownloadStable');
         btn.onclick = () => { window.open(info.stable.downloadUrl, '_blank'); };
         els.updateResult.appendChild(btn);
         lines.push(' ');
       }
       if (preNewer) {
-        lines.push(`发现新预览版 ${info.prerelease.version}，`);
+        lines.push(`${t('settings.updateFoundPre', { version: info.prerelease.version })}`);
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'btn btn-primary btn-download';
-        btn.textContent = '下载预览版';
+        btn.textContent = t('settings.btnDownloadPre');
         btn.onclick = () => { window.open(info.prerelease.downloadUrl, '_blank'); };
         els.updateResult.appendChild(btn);
       }
       els.updateResult.textContent = lines.join('');
       els.updateResult.className = 'update-result update-available';
-      toast('发现新版本', 'ok');
+      toast(t('settings.updateFoundNew'), 'ok');
     }
   } catch (e) {
-    els.latestVersionEl.textContent = '检测失败';
-    els.latestPreVersionEl.textContent = '检测失败';
-    els.updateResult.textContent = e.message || '无法获取最新版本信息，请稍后再试';
+    els.latestVersionEl.textContent = t('settings.updateCheckFailed');
+    els.latestPreVersionEl.textContent = t('settings.updateCheckFailed');
+    els.updateResult.textContent = e.message || t('settings.updateErrorMsg');
     els.updateResult.className = 'update-result update-error';
-    toast('检查更新失败', 'error');
+    toast(t('settings.updateCheckFailed'), 'error');
   } finally {
     els.checkUpdateBtn.disabled = false;
-    els.checkUpdateBtn.textContent = '重试';
+    els.checkUpdateBtn.textContent = t('settings.btnRetry');
   }
 }
 
-function init() {
+async function init() {
   console.log('[settings.js] init() 开始');
   console.log('[settings.js] DOM 元素状态:', {
     draftTitle: !!els.currentVersionEl,
   });
+
+  await initLang();
+  applyI18n();
 
   // 初始化版本显示
   if (els.currentVersionEl) {
@@ -233,9 +237,22 @@ function init() {
     els.listFullRender.checked = stored === null || stored === 'true';
     els.listFullRender.onchange = () => {
       localStorage.setItem('pouch.listFullRender', els.listFullRender.checked);
-      toast(els.listFullRender.checked ? '已开启列表页正文完全渲染' : '已关闭列表页正文完全渲染', 'ok');
+      toast(els.listFullRender.checked ? t('settings.toastListFullRenderOn') : t('settings.toastListFullRenderOff'), 'ok');
     };
   }
+
+  // 语言切换后重新渲染
+  document.addEventListener('pouch:langchange', () => {
+    applyI18n();
+    // 更新版本检查结果文本（该元素由 JS 动态设置，无 data-i18n）
+    if (els.updateResult.classList.contains('update-ok')) {
+      els.updateResult.textContent = t('settings.updateLatest');
+    } else if (els.updateResult.classList.contains('update-error')) {
+      els.updateResult.textContent = t('settings.updateCheckFailed');
+    } else if (els.updateResult.classList.contains('update-available')) {
+      checkUpdate();
+    }
+  });
 }
 
 init();

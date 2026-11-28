@@ -101,5 +101,13 @@ export function applyI18n() {
     if (typeof translated === 'string' && translated !== key) {
       el.textContent = translated;
     }
+    // 翻译 title 属性（hover 提示）
+    const titleKey = el.getAttribute('data-i18n-title');
+    if (titleKey) {
+      const titleTranslated = t(titleKey);
+      if (typeof titleTranslated === 'string' && titleTranslated !== titleKey) {
+        el.setAttribute('title', titleTranslated);
+      }
+    }
   });
 }
