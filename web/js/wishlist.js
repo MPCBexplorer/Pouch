@@ -21,10 +21,12 @@
 import { API } from '/js/api.js';
 import { formatCents, parseYuan } from '/js/shared/currency.js';
 import { toast } from '/js/dom.js';
+import { initLang, t, getLang, applyI18n } from '/js/i18n.js';
 (async function () {
   'use strict';
 
-  // 页面元素引用
+  await initLang();
+  applyI18n();
   const els = {
     totalWish: document.getElementById('totalWish'),
     spent: document.getElementById('spent'),
@@ -71,13 +73,13 @@ import { toast } from '/js/dom.js';
   function setLoading(loading) {
     isLoading = loading;
     els.quickAddBtn.disabled = loading;
-    els.quickAddBtn.textContent = loading ? '添加中…' : '添加';
+    els.quickAddBtn.textContent = loading ? t('wishlist.btnAdding') : t('wishlist.btnAdd');
   }
 
   function formatDate(iso) {
     if (!iso) return '';
     const d = new Date(iso);
-    return d.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' });
+    return d.toLocaleDateString(getLang(), { year: 'numeric', month: '2-digit', day: '2-digit' });
   }
 
   // ============ 导出模式（导出功能） ============
@@ -129,7 +131,7 @@ import { toast } from '/js/dom.js';
 
   function updateExportCount() {
     const countEl = els.wishlistExportToolbar.querySelector('.export-count');
-    if (countEl) countEl.textContent = `已选 ${selectedIds.size} 条`;
+    if (countEl) countEl.textContent = t('wishlist.exportCount', { n: selectedIds.size });
   }
 
   function confirmSelection() {
@@ -152,8 +154,8 @@ import { toast } from '/js/dom.js';
 
     const preview = createElement('div', { class: 'export-preview' }, [
       createElement('h3', { class: 'export-preview-title' }, [
-        `导出预览（共 ${selectedItems.length} 条）`,
-        createElement('span', { class: 'export-preview-timestamp' }, [`  导出于 ${dateStr} ${timeStr}`]),
+        t('wishlist.exportPreviewTitle', { n: selectedItems.length }),
+        createElement('span', { class: 'export-preview-timestamp' }, [`  ${t('wishlist.exportExportedOn', { date: dateStr, time: timeStr })}`]),
       ]),
       createElement('div', { class: 'export-preview-list' }, selectedItems.map(item =>
         createElement('div', { class: 'export-preview-item' }, [
@@ -161,9 +163,9 @@ import { toast } from '/js/dom.js';
             createElement('span', { class: 'export-preview-title-text' }, [item.name]),
             createElement('span', { class: 'export-preview-type' }, [formatCents(item.amountCents)]),
           ]),
-          item.note ? createElement('div', { class: 'export-preview-note' }, [`备注：${item.note}`]) : null,
+          item.note ? createElement('div', { class: 'export-preview-note' }, [`${t('wishlist.previewNoteLabel')} ${item.note}`]) : null,
           createElement('div', { class: 'export-preview-status' }, [
-            `状态：${item.purchased ? '已购买' : '未购买'}` + (item.purchasedAt ? `，购买于 ${formatDate(item.purchasedAt)}` : ''),
+            `${t('wishlist.previewStatusLabel')} ${item.purchased ? t('wishlist.statusPurchased') : t('wishlist.statusNotPurchased')}` + (item.purchasedAt ? `，${t('wishlist.previewPurchasedOn', { date: formatDate(item.purchasedAt) })}` : ''),
           ]),
         ])
       )),
@@ -180,9 +182,9 @@ import { toast } from '/js/dom.js';
         )]),
       ]),
       createElement('div', { class: 'export-preview-footer' }, [
-        createElement('button', { class: 'btn btn-primary', onClick: savePDF }, ['下载 PDF']),
-        createElement('button', { class: 'btn btn-ghost', onClick: exportJSON }, ['导出为 JSON']),
-        createElement('button', { class: 'btn btn-ghost', onClick: exitExportMode }, ['取消']),
+        createElement('button', { class: 'btn btn-primary', onClick: savePDF }, [t('wishlist.btnDownloadPDF')]),
+        createElement('button', { class: 'btn btn-ghost', onClick: exportJSON }, [t('wishlist.btnExportJSON')]),
+        createElement('button', { class: 'btn btn-ghost', onClick: exitExportMode }, [t('wishlist.btnCancel')]),
       ]),
     ]);
     els.wishlistExportPreview.appendChild(preview);
@@ -203,10 +205,10 @@ import { toast } from '/js/dom.js';
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      toast('JSON 导出成功', 'ok');
+      toast(t('wishlist.toastJSONExported'), 'ok');
     } catch (e) {
       console.error('导出失败:', e);
-      toast('导出失败：' + (e.message || '未知错误'), 'error');
+      toast(t('wishlist.toastExportFailed', { msg: e.message || t('wishlist.unknownError') }), 'error');
     }
   }
 
@@ -221,17 +223,17 @@ import { toast } from '/js/dom.js';
       // 验证类别：每条心愿条目必须包含 name 与 amountCents
       for (const item of items) {
         if (!item || typeof item.name !== 'string' || item.amountCents === undefined) {
-          throw new Error('错误的类别');
+          throw new Error(t('wishlist.errorInvalidItem'));
         }
       }
       const res = await API.importWishlist(items);
       const n = res?.imported ?? items.length;
-      toast(`已导入 ${n} 条`, 'ok');
+      toast(t('wishlist.toastImported', { n: n }), 'ok');
       els.wishlistImportJsonFile.value = '';
       await loadWishlist();
     } catch (err) {
       els.wishlistImportJsonFile.value = '';
-      toast('导入失败：' + (err.message || '未知错误'), 'error');
+      toast(t('wishlist.toastImportFailed', { msg: err.message || t('wishlist.unknownError') }), 'error');
     }
   }
 
@@ -299,10 +301,10 @@ import { toast } from '/js/dom.js';
       const previewWin = window.open('', '_blank', 'width=1100,height=1500');
       previewWin.document.write(`
         <!DOCTYPE html>
-        <html lang="zh-CN">
+        <html lang="${getLang()}">
         <head>
           <meta charset="utf-8">
-          <title>PDF 预览 - ${fileName}</title>
+          <title>${t('wishlist.pdfPreviewTitle', { fileName })}</title>
           <style>
             body { margin: 0; padding: 0; background: #f5f5f5; font-family: sans-serif; }
             .toolbar { position: fixed; top: 10px; left: 10px; right: 10px; z-index: 9999;
@@ -318,8 +320,8 @@ import { toast } from '/js/dom.js';
         </head>
         <body>
           <div class="toolbar">
-            <span class="hint">预览效果即最终 PDF 效果，点击下方按钮保存到本地</span>
-            <button type="button" onclick="downloadPdf()">下载 PDF</button>
+            <span class="hint">${t('wishlist.pdfPreviewHint')}</span>
+            <button type="button" onclick="downloadPdf()">${t('wishlist.btnDownloadPDF')}</button>
           </div>
           <iframe src="${pdfDataUri}" id="pdfFrame"></iframe>
           <script>
@@ -338,20 +340,20 @@ import { toast } from '/js/dom.js';
       previewWin.document.close();
     } catch (e) {
       console.error('PDF 生成失败:', e);
-      toast('PDF 生成失败：' + (e.message || '未知错误'), 'error');
+      toast(t('wishlist.toastPDFFailed', { msg: e.message || t('wishlist.unknownError') }), 'error');
     }
   }
 
   function buildExportToolbar() {
     return createElement('div', { class: 'export-toolbar' }, [
       createElement('div', { class: 'export-toolbar-left' }, [
-        createElement('span', { class: 'export-count' }, [`已选 ${selectedIds.size} 条`]),
+        createElement('span', { class: 'export-count' }, [t('wishlist.exportCount', { n: selectedIds.size })]),
       ]),
       createElement('div', { class: 'export-toolbar-right' }, [
-        createElement('button', { class: 'btn btn-ghost', onClick: () => { selectAll(); renderItems(items); } }, ['全选']),
-        createElement('button', { class: 'btn btn-ghost', onClick: () => { invertSelection(); renderItems(items); } }, ['反选']),
-        createElement('button', { class: 'btn btn-primary', onClick: confirmSelection }, ['确定']),
-        createElement('button', { class: 'btn btn-ghost', onClick: exitExportMode }, ['取消']),
+        createElement('button', { class: 'btn btn-ghost', onClick: () => { selectAll(); renderItems(items); } }, [t('wishlist.btnSelectAll')]),
+        createElement('button', { class: 'btn btn-ghost', onClick: () => { invertSelection(); renderItems(items); } }, [t('wishlist.btnInvertSelection')]),
+        createElement('button', { class: 'btn btn-primary', onClick: confirmSelection }, [t('wishlist.btnConfirm')]),
+        createElement('button', { class: 'btn btn-ghost', onClick: exitExportMode }, [t('wishlist.btnCancel')]),
       ]),
     ]);
   }
@@ -437,7 +439,7 @@ import { toast } from '/js/dom.js';
       const noteEl = item.note ? createElement('span', { class: 'wish-note' }, [item.note]) : null;
 
       const purchasedAtEl = item.purchasedAt
-        ? createElement('span', { class: 'wish-purchased-at' }, ['✓ ' + formatDate(item.purchasedAt)])
+        ? createElement('span', { class: 'wish-purchased-at' }, [t('wishlist.purchasedPrefix') + ' ' + formatDate(item.purchasedAt)])
         : null;
 
       const actions = createElement('div', { class: 'wish-actions' }, []);
@@ -445,8 +447,8 @@ import { toast } from '/js/dom.js';
       // ↑ 按钮
       const upBtn = createElement('button', {
         class: 'btn-icon',
-        'aria-label': '上移',
-        title: '上移',
+        'aria-label': t('wishlist.btnMoveUp'),
+        title: t('wishlist.btnMoveUp'),
         disabled: idx === 0,
         onClick: () => moveItem(idx, -1)
       }, [createElement('span', { class: 'icon-up' }, ['↑'])]);
@@ -454,8 +456,8 @@ import { toast } from '/js/dom.js';
       // ↓ 按钮
       const downBtn = createElement('button', {
         class: 'btn-icon',
-        'aria-label': '下移',
-        title: '下移',
+        'aria-label': t('wishlist.btnMoveDown'),
+        title: t('wishlist.btnMoveDown'),
         disabled: idx === list.length - 1,
         onClick: () => moveItem(idx, 1)
       }, [createElement('span', { class: 'icon-down' }, ['↓'])]);
@@ -463,8 +465,8 @@ import { toast } from '/js/dom.js';
       // 删除按钮
       const delBtn = createElement('button', {
         class: 'btn-icon btn-danger',
-        'aria-label': '删除',
-        title: '删除',
+        'aria-label': t('wishlist.btnDelete'),
+        title: t('wishlist.btnDelete'),
         onClick: () => confirmDelete(item)
       }, [createElement('span', { class: 'icon-del' }, ['🗑'])]);
 
@@ -473,7 +475,7 @@ import { toast } from '/js/dom.js';
         type: 'checkbox',
         class: 'wish-checkbox',
         checked: item.purchased,
-        'aria-label': item.purchased ? '标记为未购买' : '标记为已购买',
+        'aria-label': item.purchased ? t('wishlist.ariaMarkUnpurchased') : t('wishlist.ariaMarkPurchased'),
         onChange: () => togglePurchased(item, checkbox)
       });
 
@@ -507,7 +509,7 @@ import { toast } from '/js/dom.js';
       renderItems(data.items || []);
     } catch (err) {
       console.error('加载心愿单失败:', err);
-      showError('无法连接到本地服务器，请检查后端是否启动');
+      showError(t('wishlist.errorCannotConnect'));
       els.emptyState.hidden = true;
       renderItems([]);
       renderSummary({ totalWishCents: 0, spentCents: 0, remainingCents: 0 });
@@ -530,7 +532,7 @@ import { toast } from '/js/dom.js';
     } catch (err) {
       console.error('切换已购失败:', err);
       checkbox.checked = originalChecked;
-      showError(err.code === 'wish_not_found' ? '条目已不存在，请刷新重试' : '操作失败，请重试');
+      showError(err.code === 'wish_not_found' ? t('wishlist.errorWishNotFound') : t('wishlist.errorOperationFailed'));
     } finally {
       checkbox.disabled = false;
     }
@@ -564,8 +566,8 @@ import { toast } from '/js/dom.js';
 
   function confirmDelete(item) {
     const confirmed = confirm(
-      `确定删除「${item.name}」吗？\n\n` +
-      `删除后可从 data/.backup/ 恢复。`
+      `${t('wishlist.confirmDeleteTitle', { name: item.name })}\n\n` +
+      `${t('wishlist.confirmDeleteDesc')}`
     );
     if (confirmed) deleteItem(item);
   }
@@ -578,7 +580,7 @@ import { toast } from '/js/dom.js';
       await loadWishlist();
     } catch (err) {
       console.error('删除失败:', err);
-      showError('删除失败，请重试');
+      showError(t('wishlist.errorDeleteFailed'));
     } finally {
       setLoading(false);
     }
@@ -599,7 +601,7 @@ import { toast } from '/js/dom.js';
     const amountCents = parseYuan(amountStr);
     if (amountCents === null || amountCents <= 0) {
       els.wishAmount.focus();
-      showError('请输入有效金额（如 2388 或 19.99）');
+      showError(t('wishlist.errorInvalidAmount'));
       return;
     }
 
@@ -615,13 +617,13 @@ import { toast } from '/js/dom.js';
     } catch (err) {
       console.error('新增失败:', err);
       if (err.code === 'invalid_amount') {
-        showError('金额无效：必须为整数分，且不超过 1,000,000.00 元');
+        showError(t('wishlist.errorInvalidAmountDetail'));
       } else if (err.code === 'invalid_wish_name') {
-        showError('名称需 1~120 字符');
+        showError(t('wishlist.errorInvalidWishName'));
       } else if (err.code === 'invalid_wish_note') {
-        showError('备注需 500 字符以内');
+        showError(t('wishlist.errorInvalidWishNote'));
       } else {
-        showError('新增失败，请重试');
+        showError(t('wishlist.errorAddFailed'));
       }
     } finally {
       setLoading(false);
@@ -653,4 +655,12 @@ import { toast } from '/js/dom.js';
 
   // 初始加载
   await loadWishlist();
+
+  // 语言切换后重新渲染
+  document.addEventListener('pouch:langchange', () => {
+    applyI18n();
+    renderItems(items);
+    renderSummary({ totalWishCents: 0, spentCents: 0, remainingCents: 0 });
+    loadWishlist();
+  });
 })();
