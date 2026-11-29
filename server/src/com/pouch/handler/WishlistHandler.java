@@ -41,7 +41,7 @@ public class WishlistHandler implements Handler {
             String id = pp.get("id");
             if ("GET".equals(m)) {
                 WishItem w = store.findWish(id);
-                if (w == null) throw new HttpError(404, "wish_not_found", "心愿条目不存在：" + id);
+                if (w == null) throw new HttpError(404, "wish_not_found", "wish item not found: " + id);
                 Map<String, Object> out = new LinkedHashMap<>();
                 out.put("item", w);
                 out.put("summary", svc.summary());

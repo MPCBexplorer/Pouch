@@ -50,26 +50,26 @@ public class RecordService {
         JsonObject out = new JsonObject();
         if (!isPatch || present(body, "title")) {
             String t = Requests.str(body, "title");
-            if (t == null) throw new HttpError(400, "invalid_title", "title 为必填项");
+            if (t == null) throw new HttpError(400, "invalid_title", "title is required");
             t = t.trim();
-            if (t.isEmpty() || t.length() > 120) throw new HttpError(400, "invalid_title", "title 长度需 1~120");
+            if (t.isEmpty() || t.length() > 120) throw new HttpError(400, "invalid_title", "title length must be 1~120");
             out.addProperty("title", t);
         }
         if (!isPatch || present(body, "content")) {
             String s = Requests.str(body, "content");
-            if (s != null && s.length() > 100_000) throw new HttpError(400, "invalid_content", "content 超过 100000 字符");
+            if (s != null && s.length() > 100_000) throw new HttpError(400, "invalid_content", "content exceeds 100000 characters");
             if (s != null) out.addProperty("content", s);
             else if (isPatch) out.add("content", JsonNull.INSTANCE);   // 显式 null = 清空（03 §3.0.4）
             else out.addProperty("content", "");
         }
         if (!isPatch || present(body, "tags")) {
             List<String> raw = (body == null || !present(body, "tags")) ? new ArrayList<>() : GsonUtil.strList(body.get("tags"), "tags");
-            if (raw.size() > 20) throw new HttpError(400, "invalid_tags", "tags 最多 20 个");
+            if (raw.size() > 20) throw new HttpError(400, "invalid_tags", "tags at most 20");
             Set<String> uniq = new TreeSet<>();
             for (String t : raw) {
                 // 层级标签：/ 为父子分隔，最多 3 层、每段 1~24 字符（学科分类取消后由标签承担分层语义）
                 t = normalizeTag(t);
-                if (t == null) throw new HttpError(400, "invalid_tags", "每个标签段需 1~24 字符");
+                if (t == null) throw new HttpError(400, "invalid_tags", "each tag segment must be 1~24 characters");
                 uniq.add(t);
             }
             JsonArray arr = new JsonArray();
@@ -78,7 +78,7 @@ public class RecordService {
         }
         if (Requests.has(body, "status")) {
             String s = Requests.str(body, "status");
-            if (s == null || !c.allowedStatuses().contains(s)) throw new HttpError(400, "invalid_status", "status 非法");
+            if (s == null || !c.allowedStatuses().contains(s)) throw new HttpError(400, "invalid_status", "invalid status");
             out.addProperty("status", s);
         }
         if (present(body, "pinned")) {
@@ -90,7 +90,7 @@ public class RecordService {
         if (c == Category.KNOWLEDGE || c == Category.QUESTION) {
             if (present(body, "source")) {
                 String pv = Requests.presentValue(body, "source").value();
-                if (pv != null && pv.length() > 200) throw new HttpError(400, "invalid_source", "source 超过 200 字符");
+                if (pv != null && pv.length() > 200) throw new HttpError(400, "invalid_source", "source exceeds 200 characters");
                 if (pv != null) out.addProperty("source", pv);
                 else out.add("source", JsonNull.INSTANCE);
             }
@@ -98,7 +98,7 @@ public class RecordService {
         if (c == Category.TODO) {
             if (present(body, "dueDate")) {
                 String pv = Requests.presentValue(body, "dueDate").value();
-                if (pv != null) { try { LocalDate.parse(pv); } catch (DateTimeParseException e) { throw new HttpError(400, "invalid_due_date", "dueDate 需 yyyy-MM-dd"); } }
+                if (pv != null) { try { LocalDate.parse(pv); } catch (DateTimeParseException e) { throw new HttpError(400, "invalid_due_date", "dueDate must be yyyy-MM-dd"); } }
                 if (pv != null) out.addProperty("dueDate", pv);
                 else out.add("dueDate", JsonNull.INSTANCE);
             }
@@ -106,7 +106,7 @@ public class RecordService {
                 String s = Requests.str(body, "priority");
                 if (s == null) out.add("priority", JsonNull.INSTANCE);
                 else {
-                    if (!Set.of("low", "normal", "high").contains(s)) throw new HttpError(400, "invalid_priority", "priority 非法");
+                    if (!Set.of("low", "normal", "high").contains(s)) throw new HttpError(400, "invalid_priority", "invalid priority");
                     out.addProperty("priority", s);
                 }
             }
@@ -114,23 +114,23 @@ public class RecordService {
         // ---- 嵌入图片（图文分离，base64 内嵌于 images 字段，不与 content 混存） ----
         if (present(body, "images")) {
             JsonElement el = body.get("images");
-            if (!el.isJsonArray()) throw new HttpError(400, "invalid_images", "images 必须是数组");
+            if (!el.isJsonArray()) throw new HttpError(400, "invalid_images", "images must be an array");
             JsonArray arr = el.getAsJsonArray();
-            if (arr.size() > MAX_IMAGES) throw new HttpError(400, "invalid_images", "图片最多 " + MAX_IMAGES + " 张");
+            if (arr.size() > MAX_IMAGES) throw new HttpError(400, "invalid_images", "at most " + MAX_IMAGES + " images");
             JsonArray outArr = new JsonArray();
             for (JsonElement item : arr) {
-                if (!item.isJsonObject()) throw new HttpError(400, "invalid_images", "图片项必须是对象");
+                if (!item.isJsonObject()) throw new HttpError(400, "invalid_images", "image item must be an object");
                 JsonObject img = item.getAsJsonObject();
                 String id = Requests.str(img, "id");
-                if (id == null || id.isEmpty()) throw new HttpError(400, "invalid_images", "图片缺少 id");
+                if (id == null || id.isEmpty()) throw new HttpError(400, "invalid_images", "image missing id");
                 String mime = Requests.str(img, "mime");
-                if (mime == null || !mime.startsWith("image/")) throw new HttpError(400, "invalid_images", "图片 mime 非法");
+                if (mime == null || !mime.startsWith("image/")) throw new HttpError(400, "invalid_images", "invalid image mime");
                 String data = Requests.str(img, "data");
-                if (data == null || data.isEmpty()) throw new HttpError(400, "invalid_images", "图片 data 缺失");
+                if (data == null || data.isEmpty()) throw new HttpError(400, "invalid_images", "image data missing");
                 byte[] decoded;
                 try { decoded = Base64.getDecoder().decode(data); }
-                catch (IllegalArgumentException e) { throw new HttpError(400, "invalid_images", "图片 data 不是合法 base64"); }
-                if (decoded.length > MAX_IMAGE_BYTES) throw new HttpError(400, "invalid_images", "单张图片压缩后过大（上限 " + (MAX_IMAGE_BYTES / 1024) + " KB）");
+                catch (IllegalArgumentException e) { throw new HttpError(400, "invalid_images", "image data is not valid base64"); }
+                if (decoded.length > MAX_IMAGE_BYTES) throw new HttpError(400, "invalid_images", "single image compressed too large (limit " + (MAX_IMAGE_BYTES / 1024) + " KB)");
                 JsonObject outImg = new JsonObject();
                 outImg.addProperty("id", id);
                 outImg.addProperty("mime", mime);
@@ -191,7 +191,7 @@ public class RecordService {
         if (c == Category.TODO && r.priority() == null) r.setPriority("normal");
         r.setCreatedAt(now); r.setUpdatedAt(now);
         try { store.insertRecord(c, r); }
-        catch (RuntimeException e) { throw new HttpError(500, "internal_error", "数据写入失败"); }
+        catch (RuntimeException e) { throw new HttpError(500, "internal_error", "data write failed"); }
         return r;
     }
 
@@ -224,19 +224,19 @@ public class RecordService {
         try {
             if (target != c) store.moveRecord(c, target, id, old);
             else store.updateRecord(c, id, old);
-        } catch (RuntimeException e) { throw new HttpError(500, "internal_error", "数据写入失败"); }
+        } catch (RuntimeException e) { throw new HttpError(500, "internal_error", "data write failed"); }
         return old;
     }
 
     public void delete(String id) {
         Record old = findAnyMust(id);
         try { store.deleteRecord(Category.fromWire(old.type()), id); }
-        catch (RuntimeException e) { throw new HttpError(500, "internal_error", "数据写入失败"); }
+        catch (RuntimeException e) { throw new HttpError(500, "internal_error", "data write failed"); }
     }
 
     public Record findAnyMust(String id) {
         Record r = store.findAny(id);
-        if (r == null) throw new HttpError(404, "record_not_found", "记录不存在：" + id);
+        if (r == null) throw new HttpError(404, "record_not_found", "record not found: " + id);
         return r;
     }
 
@@ -244,19 +244,19 @@ public class RecordService {
     public Record appendNote(String id, JsonObject body) {
         String content = Requests.str(body, "content");
         if (content == null || content.isEmpty() || content.length() > 5000)
-            throw new HttpError(400, "invalid_note", "note.content 需 1~5000 字符");
+            throw new HttpError(400, "invalid_note", "note.content must be 1~5000 characters");
         Record r = findAnyMust(id);
         Note n = new Note(UUID.randomUUID().toString(), content, Svc.now());
         r.notes().add(n);
         r.setUpdatedAt(Svc.now());
         try { store.updateRecord(Category.fromWire(r.type()), r.id(), r); }
-        catch (RuntimeException e) { throw new HttpError(500, "internal_error", "数据写入失败"); }
+        catch (RuntimeException e) { throw new HttpError(500, "internal_error", "data write failed"); }
         return r;
     }
     public Record editNote(String id, String noteId, JsonObject body) {
         String content = Requests.str(body, "content");
         if (content == null || content.isEmpty() || content.length() > 5000)
-            throw new HttpError(400, "invalid_note", "note.content 需 1~5000 字符");
+            throw new HttpError(400, "invalid_note", "note.content must be 1~5000 characters");
         Record r = findAnyMust(id);
         Note n = r.notes().stream().filter(x -> x.id().equals(noteId)).findFirst()
                 .orElseThrow(() -> new HttpError(404, "note_not_found", "笔记不存在：" + noteId));
@@ -264,16 +264,16 @@ public class RecordService {
         n.touch(Svc.now());
         r.setUpdatedAt(Svc.now());
         try { store.updateRecord(Category.fromWire(r.type()), r.id(), r); }
-        catch (RuntimeException e) { throw new HttpError(500, "internal_error", "数据写入失败"); }
+        catch (RuntimeException e) { throw new HttpError(500, "internal_error", "data write failed"); }
         return r;
     }
     public Record deleteNote(String id, String noteId) {
         Record r = findAnyMust(id);
         boolean removed = r.notes().removeIf(x -> x.id().equals(noteId));
-        if (!removed) throw new HttpError(404, "note_not_found", "笔记不存在：" + noteId);
+        if (!removed) throw new HttpError(404, "note_not_found", "note not found: " + noteId);
         r.setUpdatedAt(Svc.now());
         try { store.updateRecord(Category.fromWire(r.type()), r.id(), r); }
-        catch (RuntimeException e) { throw new HttpError(500, "internal_error", "数据写入失败"); }
+        catch (RuntimeException e) { throw new HttpError(500, "internal_error", "data write failed"); }
         return r;
     }
 
@@ -360,7 +360,7 @@ public class RecordService {
 
     public RandomResult random(Category c, int count, Set<String> exclude) {
         if (c != Category.KNOWLEDGE && c != Category.INSPIRATION)
-            throw new HttpError(400, "invalid_type", "随机回顾仅支持 knowledge/inspiration");
+            throw new HttpError(400, "invalid_type", "random review only supports knowledge/inspiration");
         List<Record> eligible = new ArrayList<>();
         for (Record r : store.snapshot(c)) {
             if (c == Category.INSPIRATION && !"active".equals(r.status())) continue;
