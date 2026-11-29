@@ -384,10 +384,10 @@ async function save() {
     record = await API.updateRecord(record.id, patch, typeChanged ? draft.type : undefined);
     exitEdit();
     toast(t('detail.toastSaved'), 'ok');
-  } catch (e) {
-    // ★ 失败不退出编辑态：草稿完整保留在输入框里供重试（docs/04 §4.9.4）
-    if (e?.code === 'invalid_due_date') { toast(t('detail.toastInvalidDueDate')); inputs.dueDate?.focus(); }
-    else toast(e?.message || t('detail.toastSaveFailed'));
+    } catch (e) {
+      // ★ 失败不退出编辑态：草稿完整保留在输入框里供重试（docs/04 §4.9.4）
+      if (e?.code === 'invalid_due_date') { toast(t('detail.toastInvalidDueDate')); inputs.dueDate?.focus(); }
+      else toast(API.errorFor(e));
   } finally {
     if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = t('detail.btnSave'); }
   }
@@ -456,7 +456,7 @@ async function insertImage() {
       insertAtCursor(inputs.content, `![${t('detail.imageAlt')}](img:${id})`);
       toast(t('detail.toastImageInserted'), 'ok');
     } catch (err) {
-      toast(t('detail.toastImageInsertFailed') + ': ' + (err.message || t('detail.unknownError')));
+      toast(API.errorFor(err));
     }
   };
   input.click();
@@ -591,9 +591,9 @@ async function flipStatus(next) {
     record = await API.updateRecord(record.id, { status: next });
     renderAll();
     toast(t('detail.toastStatusUpdated'), 'ok');
-  } catch (e) {
-    toast(e?.message || t('detail.toastStatusUpdateFailed'));
-    renderFooter();   // 重绘即回滚，UI 与服务端保持一致
+    } catch (e) {
+      toast(API.errorFor(e));
+      renderFooter();   // 重绘即回滚，UI 与服务端保持一致
   }
 }
 
@@ -718,7 +718,7 @@ function noteEditor(n) {
             renderFooter();
             toast(t('detail.toastNoteUpdated'), 'ok');
           } catch (e) {
-            toast(e?.message || t('detail.toastNoteSaveFailed'));
+            toast(API.errorFor(e));
           }
         } } }),
         el('button', { class: 'link-btn', text: t('detail.btnCancel'), on: { click: () => { noteEditingId = null; renderNotes(); } } }),
@@ -763,7 +763,7 @@ async function removeNote(n) {
     renderHeader();
     renderFooter();
     toast(t('detail.toastNoteDeleted'), 'ok');
-  } catch (e) { toast(t('detail.toastNoteDeleteFailed')); }
+  } catch (e) { toast(API.errorFor(e)); }
 }
 
 // ============ 元信息面板 + 置顶开关 ============
@@ -832,7 +832,7 @@ async function confirmDelete() {
     await API.deleteRecord(record.id);
     toast(t('detail.toastDeleted'), 'ok');
     setTimeout(() => goBack(true), 300);
-  } catch (e) { toast(e?.message || t('detail.toastDeleteFailed')); }
+  } catch (e) { toast(API.errorFor(e)); }
 }
 
 // ============ 返回逻辑（history.back 优先，from 兜底，用户故事 75） ============

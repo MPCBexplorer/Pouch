@@ -267,8 +267,8 @@ async function exportJSON() {
     a.remove();
     URL.revokeObjectURL(url);
     toast(`JSON 导出成功（${state.type}）`, 'ok');
-  } catch (e) {
-    toast(t('list.exportJSONFailed', { message: e.message || t('list.unknownError') }), 'error');
+    } catch (e) {
+      toast(API.errorFor(e), 'error');
   }
 }
 
@@ -291,9 +291,9 @@ async function handleImport(e) {
     toast(t('list.importSuccess', { n, type: state.type }), 'ok');
     els.importJsonFile.value = '';
     await reload();
-  } catch (err) {
-    els.importJsonFile.value = '';
-    toast(t('list.importFailed', { message: err.message || t('list.unknownError') }), 'error');
+    } catch (err) {
+      els.importJsonFile.value = '';
+      toast(API.errorFor(err), 'error');
   }
 }
 
@@ -626,7 +626,7 @@ async function savePDF() {
     previewWin.document.close();
   } catch (e) {
     console.error('PDF 生成失败:', e);
-    alert(t('list.pdfGenerateFailed') + ': ' + (e.message || t('list.unknownError')));
+    alert(API.errorFor(e));
   }
 
 }
@@ -1085,7 +1085,7 @@ if (exportMode) {
       refreshOverviewCounts();
     } catch (e) {
       input.checked = !input.checked;
-      toast(e.message);
+      toast(API.errorFor(e));
     } finally {
       input.disabled = false;
     }
@@ -1151,11 +1151,7 @@ if (exportMode) {
       renderList();
     } catch (e) {
       console.error('加载列表失败:', e);
-      if (e.isNetwork) {
-        showError(t('list.networkError'));
-      } else {
-        showError(e.message || t('list.loadFailed'));
-      }
+      showError(API.errorFor(e));
       currentItems = [];
       state.total = 0;
       renderList();
