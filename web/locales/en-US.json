@@ -474,5 +474,27 @@
     "pdfPreviewTitle": "PDF Preview - {{fileName}}",
     "pdfPreviewHint": "Preview matches final PDF. Click the button below to save locally.",
     "unknownError": "Unknown error"
+  },
+  "error": {
+    "network_error": "Cannot connect to local server",
+    "invalid_title": "Title must be {minLen}~{maxLen} characters",
+    "invalid_content": "Content exceeds {limit} characters",
+    "invalid_tags": "Each tag segment must be 1~{maxLen} characters, max {maxSegments} segments",
+    "invalid_status": "Invalid status",
+    "invalid_source": "Source exceeds {limit} characters",
+    "invalid_due_date": "Due date must be {format}",
+    "invalid_priority": "Invalid priority",
+    "invalid_images": "Invalid images",
+    "record_not_found": "Record not found: {id}",
+    "note_not_found": "Note not found: {id}",
+    "invalid_note": "Note content must be 1~5000 characters",
+    "invalid_type": "Invalid type",
+    "invalid_json": "Request body is not valid JSON",
+    "body_too_large": "Request body exceeds 2 MB",
+    "invalid_pinned": "Pinned must be boolean",
+    "wish_not_found": "Wish item not found: {id}",
+    "method_not_allowed": "Method not allowed",
+    "not_found": "Unknown endpoint: {path}",
+    "internal_error": "Internal server error"
   }
 }

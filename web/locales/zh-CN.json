@@ -492,5 +492,27 @@
     "pdfPreviewTitle": "PDF 预览 - {{fileName}}",
     "pdfPreviewHint": "预览效果即最终 PDF 效果，点击下方按钮保存到本地",
     "unknownError": "未知错误"
+  },
+  "error": {
+    "network_error": "无法连接到本地服务器",
+    "invalid_title": "标题长度需 {minLen}~{maxLen} 字符",
+    "invalid_content": "正文超过 {limit} 字符",
+    "invalid_tags": "每个标签段需 1~{maxLen} 字符，最多 {maxSegments} 段",
+    "invalid_status": "状态非法",
+    "invalid_source": "来源超过 {limit} 字符",
+    "invalid_due_date": "截止日期格式需 {format}",
+    "invalid_priority": "优先级非法",
+    "invalid_images": "图片非法",
+    "record_not_found": "记录不存在：{id}",
+    "note_not_found": "笔记不存在：{id}",
+    "invalid_note": "笔记内容需 1~5000 字符",
+    "invalid_type": "类型非法",
+    "invalid_json": "请求体不是合法 JSON",
+    "body_too_large": "请求体超过 2 MB",
+    "invalid_pinned": "pinned 必须是布尔值",
+    "wish_not_found": "心愿条目不存在：{id}",
+    "method_not_allowed": "不支持的请求方法",
+    "not_found": "未知端点：{path}",
+    "internal_error": "服务器内部错误"
   }
 }

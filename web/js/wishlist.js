@@ -208,7 +208,7 @@ import { initLang, t, getLang, applyI18n } from '/js/i18n.js';
       toast(t('wishlist.toastJSONExported'), 'ok');
     } catch (e) {
       console.error('导出失败:', e);
-      toast(t('wishlist.toastExportFailed', { msg: e.message || t('wishlist.unknownError') }), 'error');
+      toast(API.errorFor(e), 'error');
     }
   }
 
@@ -233,7 +233,7 @@ import { initLang, t, getLang, applyI18n } from '/js/i18n.js';
       await loadWishlist();
     } catch (err) {
       els.wishlistImportJsonFile.value = '';
-      toast(t('wishlist.toastImportFailed', { msg: err.message || t('wishlist.unknownError') }), 'error');
+      toast(API.errorFor(err), 'error');
     }
   }
 
@@ -340,7 +340,7 @@ import { initLang, t, getLang, applyI18n } from '/js/i18n.js';
       previewWin.document.close();
     } catch (e) {
       console.error('PDF 生成失败:', e);
-      toast(t('wishlist.toastPDFFailed', { msg: e.message || t('wishlist.unknownError') }), 'error');
+      toast(API.errorFor(e), 'error');
     }
   }
 
@@ -509,7 +509,7 @@ import { initLang, t, getLang, applyI18n } from '/js/i18n.js';
       renderItems(data.items || []);
     } catch (err) {
       console.error('加载心愿单失败:', err);
-      showError(t('wishlist.errorCannotConnect'));
+      showError(API.errorFor(err));
       els.emptyState.hidden = true;
       renderItems([]);
       renderSummary({ totalWishCents: 0, spentCents: 0, remainingCents: 0 });
@@ -532,7 +532,7 @@ import { initLang, t, getLang, applyI18n } from '/js/i18n.js';
     } catch (err) {
       console.error('切换已购失败:', err);
       checkbox.checked = originalChecked;
-      showError(err.code === 'wish_not_found' ? t('wishlist.errorWishNotFound') : t('wishlist.errorOperationFailed'));
+      showError(API.errorFor(err));
     } finally {
       checkbox.disabled = false;
     }
@@ -557,7 +557,7 @@ import { initLang, t, getLang, applyI18n } from '/js/i18n.js';
       await loadWishlist();
     } catch (err) {
       console.error('排序失败:', err);
-      showError('排序失败，已恢复原顺序');
+      showError(API.errorFor(err));
       await loadWishlist();
     } finally {
       setLoading(false);
@@ -580,7 +580,7 @@ import { initLang, t, getLang, applyI18n } from '/js/i18n.js';
       await loadWishlist();
     } catch (err) {
       console.error('删除失败:', err);
-      showError(t('wishlist.errorDeleteFailed'));
+      showError(API.errorFor(err));
     } finally {
       setLoading(false);
     }

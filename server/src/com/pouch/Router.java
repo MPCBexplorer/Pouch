@@ -82,10 +82,10 @@ public class Router {
         if (matched == null) {
             if (rawPath.startsWith("/api/")) {
                 if (pathMatched != null) {
-                    Respond.error(ex, 405, "method_not_allowed", "不支持的请求方法：" + method);
+                    Respond.error(ex, 405, "method_not_allowed", "Method not allowed: " + method);
                     ex.getResponseHeaders().set("Allow", pathMatched.method);
                 } else {
-                    Respond.error(ex, 404, "not_found", "未知端点：" + method + " " + rawPath);
+                    Respond.error(ex, 404, "not_found", "Unknown endpoint: " + method + " " + rawPath);
                 }
             } else {
                 fallback.handle(ex, Map.of());

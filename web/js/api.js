@@ -40,6 +40,8 @@ const LIMITS = {
   imageBytes: 300 * 1024, // 单张图片压缩后 base64 解码字节上限（约 300 KB）
 };
 
+import { t } from '/js/i18n.js';
+
 const API = (function () {
   'use strict';
 
@@ -47,11 +49,25 @@ const API = (function () {
 
   /** 网络层失败（服务未启动/断连）时抛出的错误，与业务错误区分处理。 */
   function networkError() {
-    const err = new Error('无法连接到本地服务器。请确认 Pouch 服务已启动（运行 server\\start.ps1）。');
+    const err = new Error('Cannot connect to local server. Please confirm Pouch service is started (run server\\start.ps1).');
     err.code = 'network_error';
     err.status = 0;
     err.isNetwork = true;
     return err;
+  }
+
+  /**
+   * 根据错误对象返回本地化文案：优先按 err.code 查 error.* 键，支持 {{params}} 占位替换；
+   * 找不到翻译则回退 err.message，再回退 err.code。
+   */
+  function errorFor(err) {
+    if (!err) return t('error.unknown_error');
+    if (err.isNetwork) return t('error.network_error');
+    if (err.code) {
+      const translated = t('error.' + err.code);
+      if (translated !== 'error.' + err.code) return translated;
+    }
+    return err.message || err.code || t('error.unknown_error');
   }
 
   /** 构造查询串，跳过 null/undefined/空串（空串会被后端当成真实筛选值，见 03 §3.0）。 */
@@ -269,6 +285,8 @@ const API = (function () {
     random: getRandom,
     stale: getStale,
     health: getHealth,
+    // Error translation helper
+    errorFor,
   };
 })();
 
