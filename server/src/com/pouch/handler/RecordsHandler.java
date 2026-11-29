@@ -61,7 +61,7 @@ public class RecordsHandler implements Handler {
                 Category target = null;
                 if (typeQ != null && !typeQ.isEmpty()) {
                     try { target = Category.fromWire(typeQ); }
-                    catch (IllegalArgumentException e) { throw new HttpError(400, "invalid_type", "type 非法"); }
+                    catch (IllegalArgumentException e) { throw new HttpError(400, "invalid_type", "invalid type"); }
                 }
                 Respond.json(ex, 200, svc.update(id, Requests.readBody(ex), target));
                 return;
@@ -76,7 +76,7 @@ public class RecordsHandler implements Handler {
                 Map<String, String> q = Requests.query(ex);
                 Category c;
                 try { c = Category.fromWire(q.get("type")); }
-                catch (IllegalArgumentException e) { throw new HttpError(400, "invalid_type", "type 非法"); }
+                catch (IllegalArgumentException e) { throw new HttpError(400, "invalid_type", "invalid type"); }
                 JsonArray arr = Requests.readBodyArray(ex);
                 List<Record> imported = new ArrayList<>();
                 for (JsonElement el : arr) {
@@ -93,7 +93,7 @@ public class RecordsHandler implements Handler {
             Map<String, String> q = Requests.query(ex);
             Category c;
             try { c = Category.fromWire(q.get("type")); }
-            catch (IllegalArgumentException e) { throw new HttpError(400, "invalid_type", "type 非法"); }
+            catch (IllegalArgumentException e) { throw new HttpError(400, "invalid_type", "invalid type"); }
             JsonObject body = Requests.readBody(ex);
             Record r = svc.create(c, body);
             Respond.json(ex, 201, r);
@@ -103,7 +103,7 @@ public class RecordsHandler implements Handler {
             Map<String, String> q = Requests.query(ex);
             Category c;
             try { c = Category.fromWire(q.get("type")); }
-            catch (IllegalArgumentException e) { throw new HttpError(400, "invalid_type", "type 非法"); }
+            catch (IllegalArgumentException e) { throw new HttpError(400, "invalid_type", "invalid type"); }
             RecordService.Filter f = new RecordService.Filter();
             f.q = q.get("q");
             // tags 为逗号分隔的多选值（每项支持"父/子"层级路径）

@@ -44,7 +44,7 @@ public final class Requests {
         try (InputStream in = ex.getRequestBody()) {
             while ((n = in.read(buf)) > 0) {
                 total += n;
-                if (total > MAX_BODY) throw new HttpError(400, "body_too_large", "请求体超过 2 MB");
+                if (total > MAX_BODY) throw new HttpError(400, "body_too_large", "request body exceeds 2 MB");
                 bos.write(buf, 0, n);
             }
         }
@@ -52,9 +52,9 @@ public final class Requests {
         if (bytes.length == 0) return new JsonObject();
         JsonElement el;
         try { el = JsonParser.parseString(new String(bytes, java.nio.charset.StandardCharsets.UTF_8)); }
-        catch (RuntimeException e) { throw new HttpError(400, "invalid_json", "请求体不是合法 JSON"); }
+        catch (RuntimeException e) { throw new HttpError(400, "invalid_json", "request body is not valid JSON"); }
         if (el == null || el.isJsonNull()) return new JsonObject();
-        if (!el.isJsonObject()) throw new HttpError(400, "invalid_json", "请求体必须是 JSON 对象");
+        if (!el.isJsonObject()) throw new HttpError(400, "invalid_json", "request body must be a JSON object");
         return el.getAsJsonObject();
     }
 
@@ -67,7 +67,7 @@ public final class Requests {
         try (InputStream in = ex.getRequestBody()) {
             while ((n = in.read(buf)) > 0) {
                 total += n;
-                if (total > MAX_BODY) throw new HttpError(400, "body_too_large", "请求体超过 2 MB");
+                if (total > MAX_BODY) throw new HttpError(400, "body_too_large", "request body exceeds 2 MB");
                 bos.write(buf, 0, n);
             }
         }
@@ -75,9 +75,9 @@ public final class Requests {
         if (bytes.length == 0) return new JsonArray();
         JsonElement el;
         try { el = JsonParser.parseString(new String(bytes, java.nio.charset.StandardCharsets.UTF_8)); }
-        catch (RuntimeException e) { throw new HttpError(400, "invalid_json", "请求体不是合法 JSON"); }
+        catch (RuntimeException e) { throw new HttpError(400, "invalid_json", "request body is not valid JSON"); }
         if (el == null || el.isJsonNull()) return new JsonArray();
-        if (!el.isJsonArray()) throw new HttpError(400, "invalid_json", "请求体必须是 JSON 数组");
+        if (!el.isJsonArray()) throw new HttpError(400, "invalid_json", "request body must be a JSON array");
         return el.getAsJsonArray();
     }
 
@@ -120,7 +120,7 @@ public final class Requests {
         if (obj == null || !obj.has(key) || obj.get(key).isJsonNull()) return def;
         JsonElement e = obj.get(key);
         try { return e.getAsBoolean(); }
-        catch (RuntimeException e2) { throw new HttpError(400, "invalid_pinned", "pinned 必须是布尔"); }
+        catch (RuntimeException e2) { throw new HttpError(400, "invalid_pinned", "pinned must be boolean"); }
     }
 
     public static java.util.List<String> tagList(JsonObject obj, String key) {
@@ -132,6 +132,6 @@ public final class Requests {
         String raw = q.get(key);
         if (raw == null || raw.isEmpty()) return null;
         try { return LocalDate.parse(raw); }
-        catch (DateTimeParseException e) { throw new HttpError(400, "invalid_" + paramName, "日期格式必须为 yyyy-MM-dd"); }
+        catch (DateTimeParseException e) { throw new HttpError(400, "invalid_" + paramName, "date format must be yyyy-MM-dd"); }
     }
 }
