@@ -369,7 +369,7 @@
     "title": "Settings",
     "introTitle": "Pouch · Xinang · Learning Dashboard",
     "introQuote": "Constantly a young servant, riding a donkey, carrying an old brocade pouch, whenever something is gained, write it down and put it in the pouch. —— From 'The Biography of Li He'",
-    "introDesc": "People often jot down many things casually, then forget them just as casually. These records are often scattered in various places, or forgotten in some corner. They may be inspirations, questions, knowledge, to-do items. Pouch is a single-user, locally running learning record dashboard, with data stored as plain JSON files. Zero build tools, zero frontend frameworks, zero runtime external requests (except for version checks). Pouch aims to help people better organize and manage these records. Pouch also comes with a wishlist system for managing wish income and expenses.",
+    "introDesc": "People often jot down many things, only to forget them later. These records are often scattered across various places or forgotten in some corner. They may be inspirations, questions, knowledge, or to-do items. Pouch is a single-user, locally-run learning record dashboard where data is persisted as plain JSON files. Zero build tools, zero frontend frameworks, zero runtime external requests (except version check). Pouch aims to help you better organize and manage these records. Pouch also includes a wishlist system for managing wish income and expenditure.",
     "dataLocation": "Data Location",
     "labelDataDir": "Data Directory",
     "btnOpenFolder": "Open Folder",
