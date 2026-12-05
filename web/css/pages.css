@@ -2506,3 +2506,68 @@ body.printing-pdf .wishlist-item {
 body.printing-pdf .wish-name { color: black !important; }
 body.printing-pdf .wish-amount { color: black !important; }
 body.printing-pdf .wish-note { color: black !important; }
+
+/* ============ 语言切换器（顶部导航栏） ============ */
+.lang-toggle {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: none;
+  border-radius: var(--r-md);
+  color: var(--text-muted);
+  cursor: pointer;
+  position: relative;
+}
+
+.lang-toggle:hover {
+  background: var(--bg-hover);
+}
+
+.lang-toggle svg {
+  width: 16px;
+  height: 16px;
+}
+
+.lang-select {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+}
+
+.lang-dropdown {
+  position: absolute;
+  top: calc(100% + var(--sp-1));
+  left: 0;
+  min-width: 100px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-md);
+  z-index: var(--z-dropdown);
+  padding: var(--sp-2);
+  display: flex;
+  flex-direction: column;
+}
+
+.lang-dropdown[hidden] {
+  display: none;
+}
+
+.lang-option {
+  display: block;
+  width: 100%;
+  padding: var(--sp-2) var(--sp-3);
+  background: none;
+  border: none;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--r-sm);
+}
+
+.lang-option:hover {
+  background: var(--bg-hover);
+}

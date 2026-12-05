@@ -29,7 +29,7 @@ import { el, render, frag, relTime, fullTime, toast, statusLabel,
          renderWarnings, errorCard, renderMarkdown, renderLatexText } from '/js/dom.js';
 import { formatCents } from '/js/shared/currency.js';
 import { renderComposeRing, buildTagLevel } from '/js/shared/compose-ring.js';
-import { initLang, t, getLang } from '/js/i18n.js';
+import { initLang, t, getLang, setLang } from '/js/i18n.js';
 
 // ============ 状态 ============
 
@@ -66,6 +66,8 @@ const recall = {
 };
 
 let lastOverview = null;                   // 主题切换后只重绘图表、不重新请求（docs/04 §4.6）
+let lastWishSummary = null;
+let lastStale = null;
 let completionChart = null;
 
 const els = {
@@ -81,6 +83,8 @@ const els = {
   warnBanner: document.getElementById('warnBanner'),
   updateBanner: document.getElementById('updateBanner'),
   updateCloseBtn: document.getElementById('updateCloseBtn'),
+  langToggle: document.getElementById('langToggle'),
+  langDropdown: document.getElementById('langDropdown'),
 };
 
 // ============ 启动 ============
@@ -106,6 +110,21 @@ async function boot() {
 
   // 应用 i18n 到静态文本
   applyI18n();
+  if (els.langToggle && els.langDropdown) {
+    const langOptions = els.langDropdown.querySelectorAll('.lang-option');
+    els.langToggle.onclick = () => {
+      const expanded = els.langToggle.getAttribute('aria-expanded') === 'true';
+      els.langToggle.setAttribute('aria-expanded', String(!expanded));
+      els.langDropdown.hidden = expanded;
+    };
+    langOptions.forEach(opt => {
+      opt.onclick = () => {
+        setLang(opt.getAttribute('data-lang'));
+        els.langToggle.setAttribute('aria-expanded', 'false');
+        els.langDropdown.hidden = true;
+      };
+    });
+  }
 
   // 检查版本更新（静默失败，不影响首次加载）
   checkForUpdate();
@@ -113,6 +132,21 @@ async function boot() {
   // 绑定“换一条”按钮（移至标题旁）
   bindRecallRefresh();
 }
+
+document.addEventListener('pouch:langchange', () => {
+  applyI18n();
+  if (lastOverview) {
+    renderStatCards(lastOverview);
+    renderCompletion(lastOverview);
+  }
+  if (lastWishSummary) renderWishSummary(lastWishSummary);
+  if (recall.inspiration.last) renderRecall('inspiration', recall.inspiration.last);
+  if (recall.knowledge.last) renderRecall('knowledge', recall.knowledge.last);
+  if (compose.tags) renderRing();
+  if (lastStale) renderStale(lastStale);
+  if (els.langToggle) els.langToggle.setAttribute('aria-expanded', 'false');
+  if (els.langDropdown) els.langDropdown.hidden = true;
+});
 
 /** 将页面上所有 [data-i18n] 元素的文本替换为当前语言的翻译。 */
 function applyI18n() {
@@ -306,7 +340,8 @@ function bindThemeRedraw() {
 async function loadWishSummary() {
   try {
     const data = await API.getWishlist();
-    renderWishSummary(data.summary);
+    lastWishSummary = data.summary;
+    renderWishSummary(lastWishSummary);
   } catch (e) {
     render(els.wishSummary, errorCard('心愿单汇总加载失败', e));
   }
@@ -528,7 +563,8 @@ function hasChildrenOf(full) {
 async function loadStale() {
   try {
     const s = await API.getStale(10);
-    renderStale(s);
+    lastStale = s;
+    renderStale(lastStale);
   } catch (e) {
     render(els.staleBody, errorCard('陈旧提醒加载失败', e));
   }
