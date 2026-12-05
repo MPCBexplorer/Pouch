@@ -363,7 +363,10 @@
     "toastDeleteFailed": "Delete failed",
     "toastRecordNotFound": "Record not found or deleted",
     "toastLoadFailed": "Failed to load this record",
-    "unknownError": "Unknown error"
+    "unknownError": "Unknown error",
+    "errorMissingIdTitle": "Missing record ID",
+    "errorMissingIdMessage": "The detail page requires the ?id=<record UUID> parameter. Please enter from the list page.",
+    "errorHint": "Hint: Run server\\start.ps1 to start the local server first, then refresh this page."
   },
   "settings": {
     "title": "Settings",

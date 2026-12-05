@@ -56,6 +56,10 @@ const els = {
   langDropdown: document.getElementById('langDropdown'),
 };
 
+// 致命错误状态，用于语言切换时重新翻译错误卡片
+let fatalTitleKey = null;
+let fatalError = null;
+
 // ============ 状态 ============
 
 let record = null;        // 服务端确认的干净基线
@@ -88,9 +92,42 @@ async function boot() {
   els.content.addEventListener('input', syncDraft);
   els.content.addEventListener('change', syncDraft);
 
+  // 语言切换按钮 + 下拉菜单（无论是否有 id 都应可用）
+  if (els.langToggle && els.langDropdown) {
+    const langOptions = els.langDropdown.querySelectorAll('.lang-option');
+    els.langToggle.onclick = () => {
+      const expanded = els.langToggle.getAttribute('aria-expanded') === 'true';
+      els.langToggle.setAttribute('aria-expanded', String(!expanded));
+      els.langDropdown.hidden = expanded;
+    };
+    langOptions.forEach(opt => {
+      opt.onclick = () => {
+        setLang(opt.getAttribute('data-lang'));
+        els.langToggle.setAttribute('aria-expanded', 'false');
+        els.langDropdown.hidden = true;
+      };
+    });
+  }
+
+  // 语言切换后重新渲染页面（JS 生成的文案 + data-i18n 元素，包括致命错误卡片）
+  document.addEventListener('pouch:langchange', () => {
+    // 致命错误卡可见时跳过 renderAll（record 为 null，会抛错）；只翻译静态元素 + 重绘错误卡
+    if (els.error.hidden) {
+      renderAll();
+    }
+    applyI18n();
+    // 如果致命错误卡可见，重新渲染以翻译新语言
+    if (fatalTitleKey && !els.error.hidden) {
+      showFatal(fatalTitleKey, fatalError);
+    }
+    if (els.langToggle) els.langToggle.setAttribute('aria-expanded', 'false');
+    if (els.langDropdown) els.langDropdown.hidden = true;
+  });
+
   const id = new URLSearchParams(location.search).get('id');
   if (!id) {
-    showFatal('链接缺少记录 id', '详情页需要 ?id=<记录UUID> 参数。请从列表页进入。');
+    applyI18n();
+    showFatal('detail.errorMissingIdTitle', 'detail.errorMissingIdMessage');
     return;
   }
 
@@ -100,38 +137,15 @@ async function boot() {
     CATEGORIES = Array.isArray(catData?.categories) ? catData.categories : [];
     record = rec;
   } catch (e) {
-    if (e?.code === 'record_not_found') showFatal(t('detail.toastRecordNotFound'), e);
-    else showFatal(t('detail.toastLoadFailed'), e);
+    if (e?.code === 'record_not_found') showFatal('detail.toastRecordNotFound', e);
+    else showFatal('detail.toastLoadFailed', e);
     return;
   }
 
     renderAll();
     applyI18n();
-    if (els.langToggle && els.langDropdown) {
-      const langOptions = els.langDropdown.querySelectorAll('.lang-option');
-      els.langToggle.onclick = () => {
-        const expanded = els.langToggle.getAttribute('aria-expanded') === 'true';
-        els.langToggle.setAttribute('aria-expanded', String(!expanded));
-        els.langDropdown.hidden = expanded;
-      };
-      langOptions.forEach(opt => {
-        opt.onclick = () => {
-          setLang(opt.getAttribute('data-lang'));
-          els.langToggle.setAttribute('aria-expanded', 'false');
-          els.langDropdown.hidden = true;
-        };
-      });
-    }
     loadWarnings();
-
-  // 语言切换后重新渲染页面（JS 生成的文案 + data-i18n 元素）
-  document.addEventListener('pouch:langchange', () => {
-    renderAll();
-    applyI18n();
-    if (els.langToggle) els.langToggle.setAttribute('aria-expanded', 'false');
-    if (els.langDropdown) els.langDropdown.hidden = true;
-  });
-}
+  }
 
 function renderAll() {
   renderToolbar();
@@ -899,11 +913,16 @@ async function loadWarnings() {
 }
 
 /** 致命错误卡：dom.js errorCard + 详情页专属的"返回列表"动作。 */
-function showFatal(title, e) {
+function showFatal(titleKey, e) {
+  fatalTitleKey = titleKey;
+  fatalError = e;
+  const title = t(titleKey);
+  // e 可能是错误对象（有 .message/.isNetwork）或翻译 key 字符串
+  const errorObj = typeof e === 'string' ? { message: t(e), isNetwork: false } : e;
   els.error.hidden = false;
   els.card.hidden = true;
   render(els.toolbarActions, []);
-  render(els.error, errorCard(title, e, [
+  render(els.error, errorCard(title, errorObj, [
     { text: t('detail.btnRetry'), onClick: () => location.reload() },
     { text: t('detail.btnBackToList'), onClick: () => goBack(true) },
   ]));

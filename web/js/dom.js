@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { getLang } from '/js/i18n.js';
+import { getLang, t } from '/js/i18n.js';
 
 /**
  * 创建元素。
@@ -133,12 +133,13 @@ export function renderWarnings(host, warnings) {
  */
 export function errorCard(title, e, actions) {
   const isNet = e && e.isNetwork;
-  const btns = actions || [{ text: '重试', onClick: () => location.reload() }];
+  const errorMsg = typeof e === 'string' ? e : (isNet ? e.message : (e && e.message ? e.message : t('detail.unknownError')));
+  const btns = actions || [{ text: t('detail.btnRetry'), onClick: () => location.reload() }];
   return el('div', { class: 'card card-error', children: [
     el('p', { class: 'error-title', text: title }),
-    el('p', { class: 'error-msg', text: isNet ? e.message : (e && e.message ? e.message : '未知错误') }),
+    el('p', { class: 'error-msg', text: errorMsg }),
     isNet ? el('p', { class: 'error-hint',
-                      text: '提示：先运行 server\\start.ps1 启动本地服务，再刷新本页。' }) : null,
+                      text: t('detail.errorHint') }) : null,
     el('div', { class: 'detail-fatal-actions', children: btns.map(b =>
       el('button', { class: 'btn btn-ghost', text: b.text, on: { click: b.onClick } })) }),
   ]});

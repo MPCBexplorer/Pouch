@@ -382,7 +382,10 @@
     "toastDeleteFailed": "删除失败",
     "toastRecordNotFound": "记录不存在或已被删除",
     "toastLoadFailed": "无法加载这条记录",
-    "unknownError": "未知错误"
+    "unknownError": "未知错误",
+    "errorMissingIdTitle": "链接缺少记录 id",
+    "errorMissingIdMessage": "详情页需要 ?id=<记录UUID> 参数。请从列表页进入。",
+    "errorHint": "提示：先运行 server\\start.ps1 启动本地服务，再刷新本页。"
   },
   "settings": {
     "title": "设置",
