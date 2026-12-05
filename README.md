@@ -26,16 +26,22 @@ People often jot down many things, only to forget them later. These records are 
 - Data security — automatic backup to `data/.backup/` before every data write (create/update/delete), keeping the most recent ~50 snapshots per file. On startup, if a data file is corrupted, it automatically attempts recovery from newest to oldest backup; the corrupted file is renamed to `.corrupt` and retained.
 - Only for local — the server binds only to 127.0.0.1 and is not exposed to the public network, suitable for personal local use.
 
-## Export Function
+### Export Function
 
 Pouch supports two export formats:
 
-### PDF Export
+#### PDF Export
 Available on both the list page (`/list.html`) and wishlist page (`/wishlist.html`). Select entries, click **Export** to enter selection mode, then click **Download PDF** in the preview panel. The preview renders exactly what will appear in the PDF (WYSIWYG). The exported PDF includes an export timestamp and summary rows (wishlist includes Total / Spent / Remaining).
 
-### JSON Export & Import
+#### JSON Export & Import
 - **JSON Export**: On the list page and wishlist page, click **Export as JSON** to download the selected entries as a JSON file. The file name includes the category and date.
 - **JSON Import**: Click **Import JSON** next to the Export button to upload a previously exported JSON file. The system validates that entries belong to the current category before importing.
+
+### Language Switching
+
+Pouch supports Chinese (`zh-CN`) and English (`en-US`). The language toggle is located in the top navigation bar of every page; click it to switch. Your choice is saved in `localStorage` and persists across restarts.
+
+On first open without a stored preference, the app follows the browser language: Chinese browsers show Chinese, all others (including unknown locales) default to English.
 
 ## Environment Requirements
 
