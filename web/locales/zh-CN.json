@@ -514,5 +514,10 @@
     "method_not_allowed": "不支持的请求方法",
     "not_found": "未知端点：{path}",
     "internal_error": "服务器内部错误"
+  },
+  "lang": {
+    "label": "语言",
+    "en-US": "英文",
+    "zh-CN": "中文"
   }
 }

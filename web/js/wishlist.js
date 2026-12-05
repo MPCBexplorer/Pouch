@@ -21,7 +21,7 @@
 import { API } from '/js/api.js';
 import { formatCents, parseYuan } from '/js/shared/currency.js';
 import { toast } from '/js/dom.js';
-import { initLang, t, getLang, applyI18n } from '/js/i18n.js';
+import { initLang, t, getLang, applyI18n, setLang } from '/js/i18n.js';
 (async function () {
   'use strict';
 
@@ -47,7 +47,25 @@ import { initLang, t, getLang, applyI18n } from '/js/i18n.js';
     wishlistExportToolbar: document.getElementById('wishlistExportToolbar'),
     wishlistExportPreview: document.getElementById('wishlistExportPreview'),
     wishlistImportJsonFile: document.getElementById('wishlistImportJsonFile'),
+    langToggle: document.getElementById('langToggle'),
+    langDropdown: document.getElementById('langDropdown'),
   };
+
+  if (els.langToggle && els.langDropdown) {
+    const langOptions = els.langDropdown.querySelectorAll('.lang-option');
+    els.langToggle.onclick = () => {
+      const expanded = els.langToggle.getAttribute('aria-expanded') === 'true';
+      els.langToggle.setAttribute('aria-expanded', String(!expanded));
+      els.langDropdown.hidden = expanded;
+    };
+    langOptions.forEach(opt => {
+      opt.onclick = () => {
+        setLang(opt.getAttribute('data-lang'));
+        els.langToggle.setAttribute('aria-expanded', 'false');
+        els.langDropdown.hidden = true;
+      };
+    });
+  }
 
   // 状态
   let items = [];
@@ -659,6 +677,8 @@ import { initLang, t, getLang, applyI18n } from '/js/i18n.js';
   // 语言切换后重新渲染
   document.addEventListener('pouch:langchange', () => {
     applyI18n();
+    if (els.langToggle) els.langToggle.setAttribute('aria-expanded', 'false');
+    if (els.langDropdown) els.langDropdown.hidden = true;
     renderItems(items);
     renderSummary({ totalWishCents: 0, spentCents: 0, remainingCents: 0 });
     loadWishlist();

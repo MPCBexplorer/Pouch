@@ -496,5 +496,10 @@
     "method_not_allowed": "Method not allowed",
     "not_found": "Unknown endpoint: {path}",
     "internal_error": "Internal server error"
+  },
+  "lang": {
+    "label": "Language",
+    "en-US": "English",
+    "zh-CN": "中文"
   }
 }

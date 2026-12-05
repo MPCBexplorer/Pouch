@@ -43,6 +43,7 @@ export async function setLang(lang) {
   document.documentElement.lang = lang;
   applyI18n();
   document.dispatchEvent(new CustomEvent('pouch:langchange', { detail: { lang } }));
+  applyI18n();
   console.log(`[i18n] Language switched to: ${lang}, bundles keys:`, Object.keys(bundles));
 }
 

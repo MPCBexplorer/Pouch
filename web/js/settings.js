@@ -19,7 +19,7 @@
  */
 import { API } from '/js/api.js';
 import { el, render, frag, toast, errorCard } from '/js/dom.js';
-import { initLang, t, applyI18n } from '/js/i18n.js';
+import { initLang, t, applyI18n, setLang, getLang } from '/js/i18n.js';
 
 console.log('[settings.js] Module loaded');
 console.log('[settings.js] DOM elements found:', {
@@ -51,6 +51,8 @@ const els = {
   updateResult: document.getElementById('updateResult'),
   // 列表页显示
   listFullRender: document.getElementById('listFullRender'),
+  langToggle: document.getElementById('langToggle'),
+  langDropdown: document.getElementById('langDropdown'),
 };
 
 /** 字节数 → 人类可读（KB / MB / GB，保留 1 位小数）。 */
@@ -220,6 +222,28 @@ async function init() {
   els.confirmClearBtn.onclick = confirmClear;
   els.checkUpdateBtn.onclick = checkUpdate;
 
+  // 语言切换按钮 + 下拉菜单
+  if (els.langToggle && els.langDropdown) {
+    const langOptions = els.langDropdown.querySelectorAll('.lang-option');
+    const updateLangSelect = () => {
+      els.langToggle.setAttribute('aria-expanded', 'false');
+      els.langDropdown.hidden = true;
+    };
+    els.langToggle.onclick = () => {
+      const expanded = els.langToggle.getAttribute('aria-expanded') === 'true';
+      els.langToggle.setAttribute('aria-expanded', String(!expanded));
+      els.langDropdown.hidden = expanded;
+    };
+    langOptions.forEach(opt => {
+      opt.onclick = () => {
+        setLang(opt.getAttribute('data-lang'));
+        els.langToggle.setAttribute('aria-expanded', 'false');
+        els.langDropdown.hidden = true;
+      };
+    });
+    // 初始化：按钮文本已由 applyI18n 处理
+  }
+
   // 首次加载即获取存储信息
   console.log('[settings.js] 调用 loadStorageInfo()...');
   loadStorageInfo();
@@ -244,6 +268,8 @@ async function init() {
   // 语言切换后重新渲染
   document.addEventListener('pouch:langchange', () => {
     applyI18n();
+    if (els.langToggle) els.langToggle.setAttribute('aria-expanded', 'false');
+    if (els.langDropdown) els.langDropdown.hidden = true;
     // 更新版本检查结果文本（该元素由 JS 动态设置，无 data-i18n）
     if (els.updateResult.classList.contains('update-ok')) {
       els.updateResult.textContent = t('settings.updateLatest');

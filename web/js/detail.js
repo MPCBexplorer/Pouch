@@ -27,7 +27,7 @@
  */
 import { API, LIMITS } from '/js/api.js';
 import { el, render, frag, excerpt, relTime, fullTime, toast, statusLabel, renderWarnings, errorCard, renderMarkdown, renderLatexText, bindLocalFileLinks } from '/js/dom.js';
-import { initLang, t, getLang, applyI18n } from '/js/i18n.js';
+import { initLang, t, getLang, applyI18n, setLang } from '/js/i18n.js';
 
 // ============ 常量 ============
 
@@ -52,6 +52,8 @@ const els = {
   notes: document.getElementById('detailNotes'),
   footer: document.getElementById('detailFooter'),
   warnBanner: document.getElementById('warnBanner'),
+  langToggle: document.getElementById('langToggle'),
+  langDropdown: document.getElementById('langDropdown'),
 };
 
 // ============ 状态 ============
@@ -103,14 +105,31 @@ async function boot() {
     return;
   }
 
-  renderAll();
-  applyI18n();
-  loadWarnings();
+    renderAll();
+    applyI18n();
+    if (els.langToggle && els.langDropdown) {
+      const langOptions = els.langDropdown.querySelectorAll('.lang-option');
+      els.langToggle.onclick = () => {
+        const expanded = els.langToggle.getAttribute('aria-expanded') === 'true';
+        els.langToggle.setAttribute('aria-expanded', String(!expanded));
+        els.langDropdown.hidden = expanded;
+      };
+      langOptions.forEach(opt => {
+        opt.onclick = () => {
+          setLang(opt.getAttribute('data-lang'));
+          els.langToggle.setAttribute('aria-expanded', 'false');
+          els.langDropdown.hidden = true;
+        };
+      });
+    }
+    loadWarnings();
 
   // 语言切换后重新渲染页面（JS 生成的文案 + data-i18n 元素）
   document.addEventListener('pouch:langchange', () => {
     renderAll();
     applyI18n();
+    if (els.langToggle) els.langToggle.setAttribute('aria-expanded', 'false');
+    if (els.langDropdown) els.langDropdown.hidden = true;
   });
 }
 

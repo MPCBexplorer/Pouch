@@ -20,7 +20,7 @@
  */
 import { API, LIMITS } from '/js/api.js';
 import { el, render, frag, debounce, excerpt, relTime, fullTime, toast, statusLabel, renderLatexText, renderMarkdown, bindLocalFileLinks } from '/js/dom.js';
-import { initLang, t, getLang, applyI18n } from '/js/i18n.js';
+import { initLang, t, getLang, applyI18n, setLang } from '/js/i18n.js';
 
   // ============ 页面元素引用 ============
   const els = {
@@ -43,6 +43,8 @@ listTitle: document.getElementById('listTitle'),
   importJsonFile: document.getElementById('importJsonFile'),
   filterbarCard: document.getElementById('filterbarCard'),
   listviewCard: document.getElementById('listviewCard'),
+    langToggle: document.getElementById('langToggle'),
+    langDropdown: document.getElementById('langDropdown'),
 };
 
   // ============ 状态管理 ============
@@ -1403,6 +1405,21 @@ if (exportMode) {
       CATEGORIES = Array.isArray(catData?.categories) ? catData.categories : [];
       readStateFromURL();
       applyI18n();
+      if (els.langToggle && els.langDropdown) {
+        const langOptions = els.langDropdown.querySelectorAll('.lang-option');
+        els.langToggle.onclick = () => {
+          const expanded = els.langToggle.getAttribute('aria-expanded') === 'true';
+          els.langToggle.setAttribute('aria-expanded', String(!expanded));
+          els.langDropdown.hidden = expanded;
+        };
+        langOptions.forEach(opt => {
+          opt.onclick = () => {
+            setLang(opt.getAttribute('data-lang'));
+            els.langToggle.setAttribute('aria-expanded', 'false');
+            els.langDropdown.hidden = true;
+          };
+        });
+      }
       renderSidebar();
       refreshOverviewCounts();   // 侧栏计数徽标：进入页面即有真实计数（用户故事 27）
       await reload();
@@ -1410,6 +1427,9 @@ if (exportMode) {
       // 语言切换后重新渲染页面
       document.addEventListener('pouch:langchange', () => {
         applyI18n();
+        renderSidebar();      // 侧边栏类别标签用 t() 渲染，无 data-i18n，需重绘
+        if (els.langToggle) els.langToggle.setAttribute('aria-expanded', 'false');
+        if (els.langDropdown) els.langDropdown.hidden = true;
         reload();
       });
     } catch (e) {
