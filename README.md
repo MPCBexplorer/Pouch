@@ -1,6 +1,7 @@
 ﻿<div align="center">
  
 [简体中文](README.zh_cn.md)
+[[Help contriubuting a new language]](https://github.com/MPCBexplorer/Pouch/issues/32)
 
 # Pouch · Learning Record Dashboard
 
