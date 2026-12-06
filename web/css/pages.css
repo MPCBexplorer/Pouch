@@ -682,17 +682,17 @@
 .badge-status-cancelled, .badge-status-archived { background: var(--gray-100); color: var(--gray-500); }
 [data-theme="dark"] .badge-status-open,
 [data-theme="dark"] .badge-status-learning,
-[data-theme="dark"] .badge-status-active { background: var(--success-50); color: var(--success); }
+[data-theme="dark"] .badge-status-active { background: rgba(16, 185, 129, 0.15); color: var(--success-500); }
 [data-theme="dark"] .badge-status-done,
 [data-theme="dark"] .badge-status-mastered,
-[data-theme="dark"] .badge-status-resolved { background: var(--success-50); color: var(--success); }
+[data-theme="dark"] .badge-status-resolved { background: rgba(16, 185, 129, 0.15); color: var(--success-500); }
 [data-theme="dark"] .badge-status-cancelled,
 [data-theme="dark"] .badge-status-archived { background: var(--gray-700); color: var(--gray-500); }
 .badge-due { background: var(--bg-hover); color: var(--text-muted); }
 .badge-soon { background: var(--warning-50); color: var(--warning-600); }
 .badge-overdue { background: var(--danger-50); color: var(--danger-600); }
-[data-theme="dark"] .badge-soon { background: var(--warning-50); color: var(--warning); }
-[data-theme="dark"] .badge-overdue { background: var(--danger-50); color: var(--danger); }
+[data-theme="dark"] .badge-soon { background: rgba(245, 158, 11, 0.15); color: var(--warning-500); }
+[data-theme="dark"] .badge-overdue { background: rgba(239, 68, 68, 0.15); color: var(--danger-500); }
 
 .row-note-count {
   color: var(--text-faint);

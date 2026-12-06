@@ -28,6 +28,19 @@
       document.documentElement.lang = lang;
     }
   } catch(e) {}
+  })();
+  </script>
+  <script>
+(function(){
+  try {
+    var theme = localStorage.getItem('pouch-theme');
+    if (theme === 'auto' || !theme) {
+      theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    if (theme === 'light' || theme === 'dark') {
+      document.documentElement.setAttribute('data-theme', theme);
+    }
+  } catch(e) {}
 })();
   </script>
   <script src="/js/theme.js"></script>
