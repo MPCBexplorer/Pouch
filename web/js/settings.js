@@ -43,6 +43,7 @@ const els = {
   confirmClearBtn: document.getElementById('confirmClearBtn'),
   clearConfirm: document.getElementById('clearConfirm'),
   errorCard: document.getElementById('settingsError'),
+  backupLimit: document.getElementById('backupLimit'),
   // 版本检查
   checkUpdateBtn: document.getElementById('checkUpdateBtn'),
   currentVersionEl: document.getElementById('currentVersion'),
@@ -248,6 +249,37 @@ async function init() {
   console.log('[settings.js] 调用 loadStorageInfo()...');
   loadStorageInfo();
   console.log('[settings.js] loadStorageInfo() 已调用');
+
+  // 备份保留上限：从后端读取当前值，用户修改后同步到后端和 localStorage
+  if (els.backupLimit) {
+    async function loadBackupLimit() {
+      try {
+        const info = await API.getBackupLimit();
+        els.backupLimit.value = info.keep ?? 50;
+      } catch (e) {
+        const stored = localStorage.getItem('pouch.backupLimit');
+        els.backupLimit.value = stored !== null ? stored : '50';
+      }
+    }
+    loadBackupLimit();
+    els.backupLimit.onchange = async () => {
+      const val = els.backupLimit.value.trim();
+      const n = Number(val);
+      if (!Number.isInteger(n) || n < 0 || n > 1000) {
+        toast(t('settings.errorInvalidBackupLimit'), 'error');
+        els.backupLimit.value = localStorage.getItem('pouch.backupLimit') ?? '50';
+        return;
+      }
+      try {
+        const result = await API.setBackupLimit(n);
+        localStorage.setItem('pouch.backupLimit', String(result.keep ?? n));
+        toast(t('settings.toastBackupLimitSaved', { n: result.keep ?? n }), 'ok');
+      } catch (e) {
+        localStorage.setItem('pouch.backupLimit', val);
+        toast(e?.message || t('settings.errorSaveBackupLimitFailed'), 'error');
+      }
+    };
+  }
 
   // 首次加载即自动检查版本更新
   checkUpdate();

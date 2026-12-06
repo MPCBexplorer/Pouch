@@ -154,6 +154,11 @@ html2canvas — MIT License（前端 PDF 截图，本地文件 web/vendor/html2c
     <section class="card settings-section" aria-label="备份管理">
       <h2 class="card-title" data-i18n="settings.backupManagement">备份管理</h2>
       <div class="form-field">
+        <label for="backupLimit" data-i18n="settings.labelBackupLimit">备份保留上限</label>
+        <input type="number" id="backupLimit" min="0" max="1000" step="1" value="50">
+        <p class="field-hint" data-i18n="settings.hintBackupLimit">0 表示不限制，每次写入前均保留一份备份；大于 0 时，超出上限的最旧备份会被自动删除。</p>
+      </div>
+      <div class="form-field">
         <button type="button" class="btn btn-danger" id="clearBackupsBtn" data-i18n="settings.btnClearBackups">清除全部备份</button>
         <p class="field-hint" data-i18n="settings.hintClearBackups">清除后不可恢复，请谨慎操作。数据文件本身不受影响。</p>
       </div>

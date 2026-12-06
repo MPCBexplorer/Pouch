@@ -88,7 +88,7 @@ const API = (function () {
       'Content-Type': 'application/json; charset=utf-8',
       ...options.headers
     };
-    const body = options.body ? JSON.stringify(options.body) : undefined;
+    const body = options.body ? (typeof options.body === 'string' ? options.body : JSON.stringify(options.body)) : undefined;
     let res;
     try {
       res = await fetch(url, {
@@ -205,6 +205,12 @@ const API = (function () {
   async function clearBackups() {
     return request('/api/storage/clear-backups', { method: 'POST' });
   }
+  async function getBackupLimit() {
+    return request('/api/storage/backup-limit');
+  }
+  async function setBackupLimit(keep) {
+    return request('/api/storage/backup-limit', { method: 'POST', body: String(keep) });
+  }
   /** 在系统默认程序中打开本地文件：GET /api/local-file/open?path=… */
   async function openLocalFile(path) {
     return request('/api/local-file/open' + qs({ path }));
@@ -274,6 +280,8 @@ const API = (function () {
     getStorageInfo,
     openDataFolder,
     clearBackups,
+    getBackupLimit,
+    setBackupLimit,
     openLocalFile,
     // Version
     checkVersion,

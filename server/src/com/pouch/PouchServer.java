@@ -143,6 +143,7 @@ public class PouchServer {
                .register("GET",    "/api/stats/random",          (ex, pp) -> st.handle(ex, pp))
                .register("GET",    "/api/stats/stale",           (ex, pp) -> st.handle(ex, pp))
                .register("GET",    "/api/storage/info",          sh)
+               .register("GET",    "/api/storage/backup-limit",  sh)
                .register("POST",   "/api/storage/{action}",      sh)
                .register("GET",    "/api/local-file/open",       lfh);
 

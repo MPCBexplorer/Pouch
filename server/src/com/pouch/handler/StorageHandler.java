@@ -23,6 +23,7 @@ import com.sun.net.httpserver.HttpExchange;
 
 import java.awt.Desktop;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -35,8 +36,10 @@ import java.util.stream.Stream;
  * /api/storage/* —— 存储与备份管理（用户故事：设置页）。
  *
  * - GET    /api/storage/info        返回 dataSize / backupSize / dataDir
+ * - GET    /api/storage/backup-limit 返回备份保留上限 backupKeep
  * - POST   /api/storage/open-folder  在系统资源管理器中打开数据目录
  * - POST   /api/storage/clear-backups 清除 .backup/ 下全部备份文件
+ * - POST   /api/storage/backup-limit 设置备份保留上限（body: {"keep": N}）
  */
 public class StorageHandler implements Handler {
 
@@ -47,6 +50,11 @@ public class StorageHandler implements Handler {
     public void handle(HttpExchange ex, Map<String, String> pp) throws IOException {
         String m = ex.getRequestMethod();
         if ("GET".equals(m)) {
+            String path = ex.getRequestURI().getPath();
+            if (path.endsWith("/backup-limit")) {
+                handleBackupLimitGet(ex);
+                return;
+            }
             handleInfo(ex);
             return;
         }
@@ -60,8 +68,31 @@ public class StorageHandler implements Handler {
                 handleClearBackups(ex);
                 return;
             }
+            if ("backup-limit".equals(action)) {
+                handleBackupLimitSet(ex);
+                return;
+            }
         }
         Respond.error(ex, 405, "method_not_allowed", "unsupported " + m);
+    }
+
+    private void handleBackupLimitGet(HttpExchange ex) throws IOException {
+        Respond.json(ex, 200, Map.of("keep", store.getBackupKeep()));
+    }
+
+    private void handleBackupLimitSet(HttpExchange ex) throws IOException {
+        String bodyStr;
+        try (var is = ex.getRequestBody()) {
+            bodyStr = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+        }
+        int keep;
+        try {
+            keep = Integer.parseInt(bodyStr.trim());
+        } catch (NumberFormatException e) {
+            throw new HttpError(400, "invalid_backup_limit", "无效的备份上限：" + bodyStr);
+        }
+        store.setBackupKeep(keep);
+        Respond.json(ex, 200, Map.of("keep", store.getBackupKeep()));
     }
 
     private void handleInfo(HttpExchange ex) throws IOException {

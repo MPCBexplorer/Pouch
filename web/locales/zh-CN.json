@@ -438,7 +438,12 @@
     "introFrontend": "前端：",
     "introFrontendDesc": "原生 HTML/CSS/JS，本地化引入",
     "introDeps": "☞第三方依赖",
-    "introDepsTitle": "Chart.js — MIT License（前端图表）\nmarked — MIT License（前端 Markdown 渲染）\nDOMPurify — Mozilla Public License 2.0（前端 HTML 净化）\nKaTeX — MIT License（前端 LaTeX 数学公式渲染，本地文件在 web/vendor）\njsPDF — MIT License（前端 PDF 生成，本地文件 web/vendor/jspdf.umd.min.js）\nNoto Sans SC — SIL Open Font License 1.1（前端 CJK 字体，本地文件 web/vendor/fonts/NotoSansSC-Regular.ttf）\nhtml2canvas — MIT License（前端 PDF 截图，本地文件 web/vendor/html2canvas.min.js）"
+    "introDepsTitle": "Chart.js — MIT License（前端图表）\nmarked — MIT License（前端 Markdown 渲染）\nDOMPurify — Mozilla Public License 2.0（前端 HTML 净化）\nKaTeX — MIT License（前端 LaTeX 数学公式渲染，本地文件在 web/vendor）\njsPDF — MIT License（前端 PDF 生成，本地文件 web/vendor/jspdf.umd.min.js）\nNoto Sans SC — SIL Open Font License 1.1（前端 CJK 字体，本地文件 web/vendor/fonts/NotoSansSC-Regular.ttf）\nhtml2canvas — MIT License（前端 PDF 截图，本地文件 web/vendor/html2canvas.min.js）",
+    "labelBackupLimit": "备份保留上限",
+    "hintBackupLimit": "0 表示不限制，每次写入前均保留一份备份；大于 0 时，超出上限的最旧备份会被自动删除。",
+    "errorInvalidBackupLimit": "无效的备份上限，请输入 0~1000 之间的整数",
+    "toastBackupLimitSaved": "已保存备份上限：{n} 份",
+    "errorSaveBackupLimitFailed": "保存备份上限失败"
   },
   "wishlist": {
     "title": "心愿单",

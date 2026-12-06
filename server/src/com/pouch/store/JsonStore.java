@@ -70,8 +70,10 @@ public class JsonStore {
     }
 
     private static final int VERSION = 1;
-    /** 备份保留数量（01 §1.7.3） */
-    private static final int BACKUP_KEEP = 50;
+    /** 默认备份保留数量（01 §1.7.3），可通过 setBackupKeep 调整 */
+    private static final int DEFAULT_BACKUP_KEEP = 50;
+    /** 当前备份保留数量，0 表示不限制 */
+    private int backupKeep = DEFAULT_BACKUP_KEEP;
     private static final String BACKUP_DIR = ".backup";
     private static final DateTimeFormatter ISO = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
     private static final DateTimeFormatter BACKUP_TS = DateTimeFormatter
@@ -91,6 +93,16 @@ public class JsonStore {
     }
 
     public Path dataDir() { return dataDir; }
+
+    /** 获取当前备份保留数量。 */
+    public int getBackupKeep() { return backupKeep; }
+
+    /** 设置备份保留数量（1~1000，0 表示不限制）。设置后下次写入时生效。 */
+    public void setBackupKeep(int keep) {
+        if (keep < 0) keep = 0;
+        if (keep > 1000) keep = 1000;
+        this.backupKeep = keep;
+    }
 
     /** 启动期间收集的告警（MetaHandler /api/health 的 warnings 字段直接读此）。 */
     public List<String> loadWarnings() { return List.copyOf(startupWarnings); }
@@ -635,15 +647,17 @@ public class JsonStore {
         }
     }
 
-    /** 备份保留 50 份：超出的删最旧。按 mtime 排序比按文件名更稳（同名冲突时秒级损坏）。 */
+    /** 备份保留上限：超出的删最旧。按 mtime 排序比按文件名更稳（同名冲突时秒级损坏）。 */
     private void pruneBackups(Path target) {
+        int keep = backupKeep;
+        if (keep <= 0) return; // 0 表示不限制，不做清理
         String base = stripJsonExt(target.getFileName().toString());
         try (Stream<Path> s = Files.list(backupDir)) {
             List<Path> list = s.filter(p -> {
                 String f = p.getFileName().toString();
                 return f.startsWith(base + ".") && f.endsWith(".json");
             }).collect(Collectors.toList());
-            if (list.size() <= BACKUP_KEEP) return;
+            if (list.size() <= keep) return;
             list.sort((a, b) -> {
                 try {
                     return Long.compare(
@@ -651,7 +665,7 @@ public class JsonStore {
                             Files.getLastModifiedTime(b).toMillis());
                 } catch (IOException e) { return 0; }
             });
-            int toDelete = list.size() - BACKUP_KEEP;
+            int toDelete = list.size() - keep;
             for (int i = 0; i < toDelete; i++) {
                 try { Files.deleteIfExists(list.get(i)); } catch (IOException ignored) {}
             }

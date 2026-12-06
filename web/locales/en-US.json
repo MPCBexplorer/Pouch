@@ -419,7 +419,12 @@
     "introFrontend": "Frontend:",
     "introFrontendDesc": "Native HTML/CSS/JS, locally introduced",
     "introDeps": "☞Third-party dependencies",
-    "introDepsTitle": "Chart.js — MIT License (frontend chart)\nmarked — MIT License (frontend Markdown render)\nDOMPurify — Mozilla Public License 2.0 (frontend HTML sanitize)\nKaTeX — MIT License (frontend LaTeX math render, local files in web/vendor)\njsPDF — MIT License (frontend PDF generation, local files web/vendor/jspdf.umd.min.js)\nNoto Sans SC — SIL Open Font License 1.1 (frontend CJK font, local files web/vendor/fonts/NotoSansSC-Regular.ttf)\nhtml2canvas — MIT License (frontend PDF screenshot, local files web/vendor/html2canvas.min.js)"
+    "introDepsTitle": "Chart.js — MIT License (frontend chart)\nmarked — MIT License (frontend Markdown render)\nDOMPurify — Mozilla Public License 2.0 (frontend HTML sanitize)\nKaTeX — MIT License (frontend LaTeX math render, local files in web/vendor)\njsPDF — MIT License (frontend PDF generation, local files web/vendor/jspdf.umd.min.js)\nNoto Sans SC — SIL Open Font License 1.1 (frontend CJK font, local files web/vendor/fonts/NotoSansSC-Regular.ttf)\nhtml2canvas — MIT License (frontend PDF screenshot, local files web/vendor/html2canvas.min.js)",
+    "labelBackupLimit": "Backup retention limit",
+    "hintBackupLimit": "0 means unlimited, a backup is kept before every write; greater than 0 deletes the oldest backups exceeding the limit.",
+    "errorInvalidBackupLimit": "Invalid backup limit, please enter an integer between 0 and 1000",
+    "toastBackupLimitSaved": "Backup limit saved: {n} copies",
+    "errorSaveBackupLimitFailed": "Failed to save backup limit"
   },
   "wishlist": {
     "title": "Wishlist",
