@@ -1203,6 +1203,7 @@ if (exportMode) {
     renderModalFields(cat);
     els.newRecordModal.showModal();
     els.modalBackdrop.hidden = false;
+    bindModalEnterNavigation();
     // 聚焦第一个输入框
     setTimeout(() => {
       const firstInput = els.modalBody.querySelector('input, textarea, select');
@@ -1278,6 +1279,53 @@ if (exportMode) {
     render(els.modalBody, frag(children));
   }
 
+  // 新建模态框内回车导航：
+  // - 普通回车：focus 下一栏（不提交表单，content 里也不换行）
+  // - Shift+回车：content 里插入换行；tags 输入框由 tagsField 原有监听器控制（回车/Shift+回车=添加标签）
+  function bindModalEnterNavigation() {
+    const fields = Array.from(els.modalBody.querySelectorAll('input, textarea, select'))
+      .filter(f => f.id !== 'modal-tags-input');
+    fields.forEach(f => {
+      f.removeEventListener('keydown', handleModalFieldKeydown);
+      f.addEventListener('keydown', handleModalFieldKeydown);
+    });
+  }
+
+  function handleModalFieldKeydown(e) {
+    if (e.key !== 'Enter') return;
+    const fields = Array.from(els.modalBody.querySelectorAll('input, textarea, select'));
+    const idx = fields.indexOf(e.target);
+    if (idx < 0) return;
+    // tags 输入框保持原有行为，不在这里拦截（普通回车=提交表单，Shift+回车=添加标签）
+    if (e.target.id === 'modal-tags-input') return;
+    // content 多行文本框：光标在末尾时 focus 下一字段；光标在中间时回车换行
+    if (e.target.tagName === 'TEXTAREA') {
+      const ta = e.target;
+      const len = ta.value.length;
+      if (ta.selectionStart === len && ta.selectionEnd === len) {
+        // 光标在末尾：focus 下一字段
+        const next = fields[idx + 1];
+        if (next) { e.preventDefault(); next.focus(); return; }
+        // 无下一字段则提交表单
+        e.preventDefault();
+        els.modalSubmit.click();
+        return;
+      } else {
+        // 光标在中间：在光标处插入换行，不跳转
+        e.preventDefault();
+        const start = ta.selectionStart;
+        const end = ta.selectionEnd;
+        ta.value = ta.value.slice(0, start) + '\n' + ta.value.slice(end);
+        ta.selectionStart = ta.selectionEnd = start + 1;
+        return;
+      }
+    }
+    // 其余 input / select：普通回车 focus 下一字段
+    e.preventDefault();
+    const next = fields[idx + 1];
+    if (next) next.focus();
+  }
+
   /**
    * 标签组合框：input 自由输入（回车添加）+ datalist 下拉补全（来自 /api/meta/tags，
    * 值为完整层级路径）+ 已选 chip（× 移除）。支持 / 创建子标签（如 Java/并发）。
@@ -1321,7 +1369,10 @@ if (exportMode) {
     };
 
     input.addEventListener('keydown', e => {
-      if (e.key === 'Enter') { e.preventDefault(); add(input.value); }   // 回车=添加，不提交表单
+      if (e.key === 'Enter') {
+        if (e.shiftKey) { e.preventDefault(); add(input.value); }   // Shift+回车=添加标签，不提交
+        else { e.preventDefault(); els.modalSubmit.click(); }       // 普通回车=提交表单
+      }
       if (e.key === 'Escape') input.blur();
     });
 
@@ -1390,6 +1441,13 @@ if (exportMode) {
 
   // ============ 事件绑定 ============
   els.newRecordForm.addEventListener('submit', handleNewRecord);
+  // 表单级回车兜底：焦点不在任何输入元素上时，回车提交表单（创建记录）
+  els.newRecordForm.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.target.matches('input, textarea, select')) {
+      e.preventDefault();
+      els.modalSubmit.click();
+    }
+  });
   els.newRecordModal.querySelector('.modal-close').addEventListener('click', closeNewModal);
   els.newRecordModal.querySelector('.modal-cancel').addEventListener('click', closeNewModal);
   els.modalBackdrop.addEventListener('click', closeNewModal);
