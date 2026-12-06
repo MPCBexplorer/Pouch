@@ -1,6 +1,12 @@
 const bundles = {};
 let currentLang = 'zh-CN';
 
+export const SUPPORTED_LANGS = ['zh-CN', 'en-US'];
+
+export function isSupportedLang(lang) {
+  return SUPPORTED_LANGS.includes(lang);
+}
+
 async function loadLang(lang) {
   delete bundles[lang];
   const paths = [`/locales/${lang}.json`, `/web/locales/${lang}.json`];
@@ -76,12 +82,14 @@ export function t(key, params = {}) {
 
 export async function initLang() {
   const stored = localStorage.getItem('pouch.lang');
-  if (stored === 'zh-CN' || stored === 'en-US') {
+  if (stored && isSupportedLang(stored)) {
     currentLang = stored;
-  } else if (navigator.language && navigator.language.startsWith('zh')) {
-    currentLang = 'zh-CN';
-  } else {
-    currentLang = 'en-US';
+  } else if (navigator.language) {
+    const match = SUPPORTED_LANGS.find(l => navigator.language.startsWith(l.split('-')[0]));
+    if (match) currentLang = match;
+  }
+  if (!currentLang || !isSupportedLang(currentLang)) {
+    currentLang = SUPPORTED_LANGS[0];
   }
 
   document.documentElement.lang = currentLang;

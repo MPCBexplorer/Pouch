@@ -24,7 +24,7 @@
 (function(){
   try {
     var lang = localStorage.getItem('pouch.lang');
-    if (lang === 'zh-CN' || lang === 'en-US') {
+    if (lang) {
       document.documentElement.lang = lang;
     }
   } catch(e) {}
