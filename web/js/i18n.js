@@ -1,7 +1,7 @@
 const bundles = {};
 let currentLang = 'zh-CN';
 
-export const SUPPORTED_LANGS = ['zh-CN', 'en-US'];
+export const SUPPORTED_LANGS = ['zh-CN', 'en-US', 'es-ES'];
 
 export function isSupportedLang(lang) {
   return SUPPORTED_LANGS.includes(lang);
