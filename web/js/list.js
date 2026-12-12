@@ -1298,10 +1298,18 @@ if (exportMode) {
     if (idx < 0) return;
     // tags 输入框保持原有行为，不在这里拦截（普通回车=提交表单，Shift+回车=添加标签）
     if (e.target.id === 'modal-tags-input') return;
-    // content 多行文本框：光标在末尾时 focus 下一字段；光标在中间时回车换行
+    // content 多行文本框：Shift+回车 始终在光标处插入换行；普通回车时光标在末尾则 focus 下一字段，光标在中间则插入换行
     if (e.target.tagName === 'TEXTAREA') {
       const ta = e.target;
       const len = ta.value.length;
+      if (e.shiftKey) {
+        e.preventDefault();
+        const start = ta.selectionStart;
+        const end = ta.selectionEnd;
+        ta.value = ta.value.slice(0, start) + '\n' + ta.value.slice(end);
+        ta.selectionStart = ta.selectionEnd = start + 1;
+        return;
+      }
       if (ta.selectionStart === len && ta.selectionEnd === len) {
         // 光标在末尾：focus 下一字段
         const next = fields[idx + 1];
