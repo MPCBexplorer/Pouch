@@ -44,6 +44,7 @@ const els = {
   clearConfirm: document.getElementById('clearConfirm'),
   errorCard: document.getElementById('settingsError'),
   backupLimit: document.getElementById('backupLimit'),
+  storageHint: document.getElementById('storageHint'),
   // 版本检查
   checkUpdateBtn: document.getElementById('checkUpdateBtn'),
   currentVersionEl: document.getElementById('currentVersion'),
@@ -255,10 +256,17 @@ async function init() {
     async function loadBackupLimit() {
       try {
         const info = await API.getBackupLimit();
-        els.backupLimit.value = info.keep ?? 50;
+        console.log('[settings] getBackupLimit raw:', info);
+        const keep = info.keep ?? 10;
+        console.log('[settings] backupLimit keep:', keep, typeof keep);
+        els.backupLimit.value = keep;
+        updateStorageHint(keep);
       } catch (e) {
         const stored = localStorage.getItem('pouch.backupLimit');
-        els.backupLimit.value = stored !== null ? stored : '50';
+        const v = stored !== null ? stored : '10';
+        console.log('[settings] backupLimit fallback:', v, stored);
+        els.backupLimit.value = v;
+        updateStorageHint(v);
       }
     }
     loadBackupLimit();
@@ -267,18 +275,26 @@ async function init() {
       const n = Number(val);
       if (!Number.isInteger(n) || n < 0 || n > 1000) {
         toast(t('settings.errorInvalidBackupLimit'), 'error');
-        els.backupLimit.value = localStorage.getItem('pouch.backupLimit') ?? '50';
+        els.backupLimit.value = localStorage.getItem('pouch.backupLimit') ?? '10';
         return;
       }
       try {
         const result = await API.setBackupLimit(n);
         localStorage.setItem('pouch.backupLimit', String(result.keep ?? n));
         toast(t('settings.toastBackupLimitSaved', { n: result.keep ?? n }), 'ok');
+        updateStorageHint(result.keep ?? n);
       } catch (e) {
         localStorage.setItem('pouch.backupLimit', val);
         toast(e?.message || t('settings.errorSaveBackupLimitFailed'), 'error');
       }
     };
+  }
+
+  /** 刷新存储提示中的备份上限占位符。 */
+  function updateStorageHint(keep) {
+    if (!els.storageHint) return;
+    const tpl = t('settings.hintStorage');
+    els.storageHint.textContent = tpl.replace('{{n}}', String(keep));
   }
 
   // 首次加载即自动检查版本更新
@@ -310,6 +326,8 @@ async function init() {
     } else if (els.updateResult.classList.contains('update-available')) {
       checkUpdate();
     }
+    // 刷新存储提示中的备份上限占位符
+    updateStorageHint(els.backupLimit ? els.backupLimit.value : '10');
   });
 }
 

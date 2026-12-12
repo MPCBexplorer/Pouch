@@ -401,7 +401,7 @@
     "labelBackupFiles": "备份文件",
     "labelTotal": "总计",
     "btnRefresh": "刷新",
-    "hintStorage": "数据文件包含全部记录与心愿单；备份文件为每次写入前自动保留的副本（最多 50 份）。",
+    "hintStorage": "数据文件包含全部记录与心愿单；备份文件为每次写入前自动保留的副本（最多 {{n}} 份）。",
     "backupManagement": "备份管理",
     "btnClearBackups": "清除全部备份",
     "hintClearBackups": "清除后不可恢复，请谨慎操作。数据文件本身不受影响。",

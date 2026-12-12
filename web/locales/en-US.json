@@ -382,7 +382,7 @@
     "labelBackupFiles": "Backup Files",
     "labelTotal": "Total",
     "btnRefresh": "Refresh",
-    "hintStorage": "Data files contain all records and wishlists; backup files are copies automatically retained before each write (up to 50 copies).",
+    "hintStorage": "Data files contain all records and wishlists; backup files are copies automatically retained before each write (up to {{n}} copies).",
     "backupManagement": "Backup Management",
     "btnClearBackups": "Clear All Backups",
     "hintClearBackups": "After clearing, they cannot be recovered. Please operate with caution. Data files themselves are not affected.",

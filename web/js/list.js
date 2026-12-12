@@ -90,7 +90,7 @@ function getExportFilters() {
 async function fetchAllFiltered() {
   let allItems = [];
   let page = 1;
-  const size = 1000;
+  const size = 200;
   while (true) {
     const filters = { ...getExportFilters(), page, size };
     const res = await API.listRecords(state.type, filters);
@@ -213,7 +213,7 @@ function renderPreview(previewItems) {
         const contentHtml = r.content ? renderMarkdown(r.content, r.images || []) : '';
         const dateHtml = isKnowledge ? '' : `<div class="export-pdf-date">${relTime(r.updatedAt)}</div>`;
         return el('div', { class: 'export-pdf-item', children: [
-          el('div', { class: 'export-pdf-title', html: `<span class="export-pdf-item-num">${itemNumStr}.</span> ${titleHtml}` }),
+          el('div', { class: 'export-pdf-title', html: `<span class="export-pdf-item-num">${itemNumStr}</span> ${titleHtml}` }),
           contentHtml ? el('div', { class: 'export-pdf-content', html: contentHtml }) : null,
           dateHtml ? el('div', { class: 'export-pdf-date' }, [el('span', { text: dateHtml })]) : null,
         ]});
