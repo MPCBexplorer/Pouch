@@ -113,7 +113,7 @@ async function confirmClear() {
 }
 
 /** 当前版本（与 build.ps1 -Version 保持一致，构建时可替换）。 */
-const CURRENT_VERSION = '1.8.0-beta';
+const CURRENT_VERSION = '1.8.0';
 
 /** 提取主版本号（去掉 +beta/+alpha/-rc 等预发布后缀）。 */
 function baseVersion(v) {
@@ -332,6 +332,8 @@ async function init() {
 }
 
 init();
+
+
 
 
 

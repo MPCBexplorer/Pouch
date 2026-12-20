@@ -9,7 +9,7 @@
 
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
 ![Local Only](https://img.shields.io/badge/Local%20Only-127.0.0.1-success?style=flat-square)
-![Version](https://img.shields.io/badge/Version-1.8.0--beta-success?style=flat-square)
+![Version](https://img.shields.io/badge/Version-1.8.0-success?style=flat-square)
 
 </div>
 
@@ -146,9 +146,7 @@ Pouch uses the following third-party open-source libraries, see `NOTICE` file fo
 - marked — MIT License (frontend Markdown rendering)
 - DOMPurify — Mozilla Public License 2.0 (frontend HTML sanitization)
 - KaTeX — MIT License (frontend LaTeX math rendering, local files under web/vendor)
-- jsPDF — MIT License (frontend PDF generation, local file web/vendor/jspdf.umd.min.js)
 - Noto Sans SC — SIL Open Font License 1.1 (frontend CJK font, local file web/vendor/fonts/NotoSansSC-Regular.ttf)
-- html2canvas — MIT License (frontend PDF screenshot, local file web/vendor/html2canvas.min.js)
 
 ## Contributing
 
@@ -157,6 +155,8 @@ See `CONTRIBUTING.md` for how to report issues, submit pull requests, and follow
 ---
 
 Thank you for using Pouch! 🎉
+
+
 
 
 
