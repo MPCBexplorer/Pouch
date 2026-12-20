@@ -530,107 +530,92 @@ async function savePDF() {
       throw new Error(t('list.exportPreviewNotFound'));
     }
 
-    const jsPDFClass = window.jspdf?.jsPDF || window.jsPDF;
-    if (typeof jsPDFClass !== 'function') {
-      throw new Error('jsPDF constructor not found.');
-    }
-    const doc = new jsPDFClass();
+    const fileName = `pouch-export-${new Date().toISOString().slice(0, 10)}.pdf`;
 
-    const margin = 20;
-    const pageWidth = doc.internal.pageSize.getWidth();
-    const pageHeight = doc.internal.pageSize.getHeight();
-    const contentWidth = pageWidth - margin * 2;
-    const contentHeight = pageHeight - margin * 2;
-
-    // 直接把整个 #exportPreview 区域（含已渲染的 Markdown 与 KaTeX 公式）绘制为图片，
-    // 再写入 PDF，实现“预览即所得”，避免 jsPDF 逐段绘制导致公式/Markdown 丢失。
-    const canvas = await html2canvas(previewEl, {
-      scale: 2,
-      useCORS: true,
-      logging: false,
-      backgroundColor: '#ffffff',
-      // 页脚按钮区（下载/返回/取消）属于操作 UI，不应出现在 PDF 中
-      ignoreElements: (element) => element.classList?.contains('export-preview-footer'),
-    });
-
-    // 按页面可用高度切片，每片一页
-    const scale = contentWidth / canvas.width;
-    const slicePxHeight = contentHeight / scale; // 每页对应的 canvas 像素高度
-    let top = 0;
-    let firstPage = true;
-    while (top < canvas.height) {
-      if (!firstPage) {
-        doc.addPage();
-      }
-      firstPage = false;
-
-      const bottom = Math.min(top + slicePxHeight, canvas.height);
-      const sliceHeight = bottom - top;
-      const sliceCanvas = document.createElement('canvas');
-      sliceCanvas.width = canvas.width;
-      sliceCanvas.height = sliceHeight;
-      const ctx = sliceCanvas.getContext('2d');
-      ctx.drawImage(canvas, 0, top, canvas.width, sliceHeight, 0, 0, canvas.width, sliceHeight);
-
-      // 按实际比例绘制，避免最后一页不足时被拉伸变形
-      const imgWidth = contentWidth;
-      const imgHeight = sliceHeight * scale;
-      doc.addImage(sliceCanvas.toDataURL('image/png'), 'PNG', margin, margin, imgWidth, imgHeight);
-      top = bottom;
+    // 克隆预览内容，移除操作按钮区
+    const clone = previewEl.cloneNode(true);
+    const footer = clone.querySelector('.export-preview-footer');
+    if (footer) {
+      footer.remove();
     }
 
-    const now = new Date();
-    const dateStr = now.toISOString().slice(0, 10);
-    const cat = catOf(state.type);
-    const fileName = `pouch-export-${cat ? cat.label : 'record'}-${dateStr}.pdf`;
+    // 收集页面样式（内联 style 标签和样式表链接，保证 WYSIWYG）
+    const styles = Array.from(document.querySelectorAll('style')).map(s => s.outerHTML).join('');
+    const links = Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map(l => l.outerHTML).join('');
 
-    // 生成 Data URI 并在新标签页预览
-    const pdfDataUri = doc.output('datauristring');
+    const previewHtml = clone.outerHTML;
+
     const previewWin = window.open('', '_blank', 'width=1100,height=1500');
+    if (!previewWin) {
+      alert(t('list.pdfPopupBlocked'));
+      return;
+    }
+
     previewWin.document.write(`
-      <!DOCTYPE html>
-      <html lang="zh-CN">
-      <head>
-        <meta charset="utf-8">
-        <title>${t('list.pdfPreviewTitle', { fileName })}</title>
-        <style>
-          body { margin: 0; padding: 0; background: #f5f5f5; font-family: sans-serif; }
-          .toolbar { position: fixed; top: 10px; left: 10px; right: 10px; z-index: 9999;
-            background: white; border: 1px solid #ddd; border-radius: 6px;
-            padding: 10px 16px; display: flex; gap: 10px; justify-content: flex-end;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
-          .toolbar button { background: #4f46e5; color: #fff; border: none; padding: 10px 20px;
-            border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; }
-          .toolbar button:hover { background: #4338ca; }
-          .toolbar .hint { font-size: 13px; color: #666; margin-right: auto; margin-top: 3px; }
-          iframe { width: 100vw; height: 100vh; border: none; display: block; }
-        </style>
-      </head>
-      <body>
-        <div class="toolbar">
-          <span class="hint">${t('list.pdfPreviewHint')}</span>
-          <button type="button" onclick="downloadPdf()">${t('list.btnDownloadPdf')}</button>
-        </div>
-        <iframe src="${pdfDataUri}" id="pdfFrame"></iframe>
-        <script>
-          function downloadPdf() {
-            const link = document.createElement('a');
-            link.href = document.getElementById('pdfFrame').src;
-            link.download = '${fileName}';
-            document.body.append(link);
-            link.click();
-            link.remove();
-          }
-        </script>
-      </body>
-      </html>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>${fileName}</title>
+  ${styles}
+  ${links}
+  <style>
+    .pdf-export-banner {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: #fff3cd;
+      border-bottom: 1px solid #ffc107;
+      color: #856404;
+      padding: 12px 16px;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .pdf-export-banner.hidden { display: none; }
+    .pdf-export-banner-btn {
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .pdf-export-banner-btn:hover { background: #4338ca; }
+    @media print {
+      .pdf-export-banner { display: none !important; }
+      .export-preview-footer { display: none !important; }
+      body { background: #fff; margin: 0; padding: 0; }
+      html { margin: 0; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="pdf-export-banner">
+    <span>${t('list.pdfExportBanner')}</span>
+    <button type="button" class="pdf-export-banner-btn">${t('list.pdfExportBtnConfirm')}</button>
+  </div>
+  ${previewHtml}
+  <script>
+    const btn = document.querySelector('.pdf-export-banner-btn');
+    btn.addEventListener('click', () => {
+      document.querySelector('.pdf-export-banner').classList.add('hidden');
+      window.print();
+    });
+  </script>
+</body>
+</html>
     `);
     previewWin.document.close();
   } catch (e) {
     console.error('PDF 生成失败:', e);
     alert(API.errorFor(e));
   }
-
 }
 
 function buildExportToolbar() {

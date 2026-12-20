@@ -258,6 +258,9 @@
     "pdfPreviewTitle": "PDF 预览 - {{fileName}}",
     "pdfPreviewHint": "预览效果即最终 PDF 效果，点击下方按钮保存到本地",
     "pdfGenerateFailed": "PDF 生成失败",
+    "pdfExportBanner": "在打印对话框中选择“另存为 PDF”",
+    "pdfExportBtnConfirm": "确认并打印",
+    "pdfPopupBlocked": "浏览器拦截了弹窗，请允许弹窗后重试。",
     "unknownError": "未知错误",
     "exportJSONFailed": "导出失败：{{message}}",
     "importJSONNotArray": "JSON 必须是数组",
@@ -499,6 +502,9 @@
     "toastPDFFailed": "PDF 生成失败：{{msg}}",
     "pdfPreviewTitle": "PDF 预览 - {{fileName}}",
     "pdfPreviewHint": "预览效果即最终 PDF 效果，点击下方按钮保存到本地",
+    "pdfExportBanner": "在打印对话框中选择“另存为 PDF”",
+    "pdfExportBtnConfirm": "确认并打印",
+    "pdfPopupBlocked": "浏览器拦截了弹窗，请允许弹窗后重试。",
     "unknownError": "未知错误"
   },
   "error": {

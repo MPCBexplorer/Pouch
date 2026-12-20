@@ -238,6 +238,9 @@
     "pdfPreviewTitle": "PDF Preview - {{fileName}}",
     "pdfPreviewHint": "Preview is the final PDF effect, click the button below to save to local",
     "pdfGenerateFailed": "PDF generation failed",
+    "pdfExportBanner": "Select 'Save as PDF' in the print dialog",
+    "pdfExportBtnConfirm": "Confirm and Print",
+    "pdfPopupBlocked": "Browser blocked the popup. Please allow popups and try again.",
     "unknownError": "Unknown error",
     "exportJSONFailed": "Export failed: {{message}}",
     "importJSONNotArray": "JSON must be an array",
@@ -481,6 +484,9 @@
     "toastPDFFailed": "PDF generation failed: {{msg}}",
     "pdfPreviewTitle": "PDF Preview - {{fileName}}",
     "pdfPreviewHint": "Preview matches final PDF. Click the button below to save locally.",
+    "pdfExportBanner": "Select 'Save as PDF' in the print dialog",
+    "pdfExportBtnConfirm": "Confirm and Print",
+    "pdfPopupBlocked": "Browser blocked the popup. Please allow popups and try again.",
     "unknownError": "Unknown error"
   },
   "error": {
